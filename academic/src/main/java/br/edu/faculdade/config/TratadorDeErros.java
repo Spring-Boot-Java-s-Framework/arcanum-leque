@@ -1,5 +1,6 @@
 package br.edu.faculdade.config;
 
+import br.edu.faculdade.pessoa.PessoaVinculadaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,6 +24,15 @@ public class TratadorDeErros {
         e.getBindingResult().getFieldErrors()
                 .forEach(f -> erros.put(f.getField(), f.getDefaultMessage()));
         problema.setProperty("campos", erros);
+
+        return problema;
+    }
+
+    @ExceptionHandler(PessoaVinculadaException.class)
+    public ProblemDetail pessoaVinculada(PessoaVinculadaException e) {
+        ProblemDetail problema = ProblemDetail
+                .forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problema.setTitle("Pessoa possui vínculos");
 
         return problema;
     }
