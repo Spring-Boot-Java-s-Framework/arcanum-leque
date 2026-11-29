@@ -1,9 +1,27 @@
-# Configuração base — Desafio 02 (dados em memória, sem banco).
+# Configuração base — Desafio 02.
+# O PessoaRepository ainda é lista em memória; o datasource abaixo só liga a
+# conexão com o Supabase (a migração pra JpaRepository vem depois).
 spring:
   application:
     name: arcanum-leque
   main:
     banner-mode: "off"
+
+  # Supabase (Postgres). Credenciais vêm do .env — veja .env.example.
+  # Use o host do pooler na porta 5432 (session mode): o host direto
+  # db.<ref>.supabase.co é IPv6-only. Se trocar pra 6543 (transaction mode),
+  # acrescente ?prepareThreshold=0 na DB_URL.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5   # o pooler do plano free tem poucas conexões
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
 
 server:
   port: ${APP_PORT:8080}

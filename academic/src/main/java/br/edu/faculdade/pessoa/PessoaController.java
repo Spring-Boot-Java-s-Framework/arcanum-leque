@@ -8,7 +8,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
-@RequestMapping("/pessoa")
+@RequestMapping("/pessoas")
 @RestController
 public class PessoaController {
     private final PessoaService pessoaService;
@@ -23,14 +23,14 @@ public class PessoaController {
     }
 
      @GetMapping("/{id}")
-     public ResponseEntity<PessoaRespostaDTO> buscaPessoaPorId(@PathVariable String id) {
+     public ResponseEntity<PessoaRespostaDTO> buscaPessoaPorId(@PathVariable Long id) {
          return pessoaService.buscaPessoaPorId(id)
              .map(ResponseEntity::ok)
              .orElse(ResponseEntity.notFound().build());
      }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PessoaRespostaDTO> atualizarPessoa(@Validated @RequestBody PessoaEntradaDTO pessoaEntradaDTO, @PathVariable String id){
+    public ResponseEntity<PessoaRespostaDTO> atualizarPessoa(@Validated @RequestBody PessoaEntradaDTO pessoaEntradaDTO, @PathVariable Long id){
         return pessoaService.atualizarPessoa(pessoaEntradaDTO, id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -45,7 +45,7 @@ public class PessoaController {
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> removePessoa(@PathVariable String id){
+    public ResponseEntity<Void> removePessoa(@PathVariable Long id){
         return pessoaService.removePessoa(id)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
