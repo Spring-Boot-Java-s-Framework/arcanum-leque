@@ -7,7 +7,9 @@
 #
 # Contexto de build = raiz do repo (.dockerignore único fica lá).
 # O projeto Java está em academic/src/ (pom.xml + main/); o Dockerfile copia de lá.
-# Sem serviço de banco: persistência é lista em memória (decisão do time).
+# Sem serviço de banco: o Postgres é gerenciado (Supabase). As credenciais
+# (DB_URL/DB_USER/DB_PASSWORD) vêm do .env da raiz via env_file — copie de
+# .env.example. O serviço test não precisa delas (os testes são @WebMvcTest).
 #
 # Portas do host são configuráveis por .env (copie de .env.example) — útil se
 # outra coisa já usa 8080/5005/... na sua máquina.
@@ -39,6 +41,8 @@ services:
     ports:
       - "${WEB_PORT:-8080}:8080"        # API
       - "${WEB_DEBUG_PORT:-5005}:5005"  # debug remoto (JDWP)
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
     environment:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DEVTOOLS_RESTART_ENABLED: "true"
@@ -61,6 +65,8 @@ services:
     command: ["./mvnw", "-B", "spring-boot:run"]
     ports:
       - "${APP_PORT:-8081}:8080"
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
     environment:
       SPRING_PROFILES_ACTIVE: default
       SPRING_DEVTOOLS_RESTART_ENABLED: "false"
@@ -100,6 +106,8 @@ services:
     container_name: arcanum-leque-prod
     ports:
       - "${PROD_PORT:-8090}:8080"
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
     environment:
       SPRING_PROFILES_ACTIVE: production
       JAVA_OPTS: "-XX:MaxRAMPercentage=75 -XX:+UseContainerSupport"

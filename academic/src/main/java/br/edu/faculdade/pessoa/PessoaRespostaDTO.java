@@ -1,6 +1,6 @@
 package br.edu.faculdade.pessoa;
 
-public record PessoaRespostaDTO(String id,
+public record PessoaRespostaDTO(Long id,
                                 String nome,
                                 String email,
                                 String area,
