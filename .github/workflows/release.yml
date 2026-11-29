@@ -82,8 +82,7 @@ jobs:
           fi
 
           if [ -d "$SRC" ]; then
-            mapfile -t JAVA < <(find "$SRC" -name '*.java' ! -name 'Application.java' \
-              -not -path '*/smoke/*' || true)
+            mapfile -t JAVA < <(find "$SRC" -name '*.java' ! -name 'Application.java' || true)
 
             for f in "${JAVA[@]:-}"; do
               [ -n "${f:-}" ] || continue
@@ -114,7 +113,7 @@ jobs:
             done
 
             echo "→ EstatisticasService deve depender do VagaRepository, não do VagaService"
-            EST=$(find "$SRC/statistics" -name 'EstatisticasService.java' 2>/dev/null || true)
+            EST=$(find "$SRC/estatisticas" -name 'EstatisticasService.java' 2>/dev/null || true)
             if [ -n "$EST" ] && grep -nE 'VagaService' "$EST"; then
               aviso "$EST" "EstatisticasService depende de VagaService (deve ser VagaRepository)"
             fi
