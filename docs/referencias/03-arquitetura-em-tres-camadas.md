@@ -6,9 +6,7 @@
 ![tema](https://img.shields.io/badge/tema-camadas-blueviolet)
 ![Spring](https://img.shields.io/badge/Spring-MVC-6DB33F?logo=spring&logoColor=white)
 [![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](03-arquitetura-em-tres-camadas.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](03-arquitetura-em-tres-camadas.en.md)
 
-> 🌐 **Português** · [English](03-arquitetura-em-tres-camadas.en.md)
 
 Padrão repetido por **todas** as frentes do arcanum-leque.
 
@@ -90,8 +88,12 @@ flowchart LR
 
 ### Persistência
 
+> **Histórico (Desafio 02).** Hoje a Pessoa já usa JPA no PostgreSQL e as
+> outras frentes migram nas próprias issues (decisão D8 em
+> [`../planejamento/`](../planejamento/README.md)).
+
 Todos os repositories devolvem **listas fixas em memória** — decisão do time
-(ver [`../planning/`](../planning/)). Para o volume do projeto, banco real é
+(ver [`../planejamento/`](../planejamento/)). Para o volume do projeto, banco real é
 over-engineering. Só o repository sabe de onde os dados vêm; trocar por banco no
 futuro não afeta service nem controller.
 
@@ -129,5 +131,5 @@ conhecido e o trabalho seguir em paralelo.
 - [`01-ioc-e-injecao-de-dependencia.md`](01-ioc-e-injecao-de-dependencia.md)
 - [`02-estereotipos-spring.md`](02-estereotipos-spring.md)
 - [`04-desafio-02-leque-de-vagas.md`](04-desafio-02-leque-de-vagas.md)
-- [`../planning/contexto-e-publico-alvo.md`](../planning/contexto-e-publico-alvo.md)
+- [`../planejamento/contexto-e-publico-alvo.md`](../planejamento/contexto-e-publico-alvo.md)
 - [`README.md`](README.md)

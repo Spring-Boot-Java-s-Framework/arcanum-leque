@@ -6,9 +6,7 @@
 ![tema](https://img.shields.io/badge/tema-anota%C3%A7%C3%B5es-blueviolet)
 ![Spring](https://img.shields.io/badge/Spring-Context-6DB33F?logo=spring&logoColor=white)
 [![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](02-estereotipos-spring.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](02-estereotipos-spring.en.md)
 
-> 🌐 **Português** · [English](02-estereotipos-spring.en.md)
 
 ---
 

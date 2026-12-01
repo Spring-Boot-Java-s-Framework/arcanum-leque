@@ -6,9 +6,7 @@
 ![tema](https://img.shields.io/badge/tema-IoC_%2F_DI-blueviolet)
 ![Spring](https://img.shields.io/badge/Spring-Core-6DB33F?logo=spring&logoColor=white)
 [![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](01-ioc-e-injecao-de-dependencia.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](01-ioc-e-injecao-de-dependencia.en.md)
 
-> 🌐 **Português** · [English](01-ioc-e-injecao-de-dependencia.en.md)
 
 ---
 
