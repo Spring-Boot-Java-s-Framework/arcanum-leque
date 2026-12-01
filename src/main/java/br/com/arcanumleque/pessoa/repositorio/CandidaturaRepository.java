@@ -1,7 +1,5 @@
 package br.com.arcanumleque.pessoa.repositorio;
 
-package br.com.arcanumleque.pessoa.repositorio;
-
 import br.com.arcanumleque.pessoa.modelo.Candidatura;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -27,7 +25,6 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     Optional<Candidatura> findByIdAndPessoaId(Long id, Long pessoaId);
 
     boolean existsByPessoaIdAndVagaId(Long pessoaId, Long vagaId);
-
 
     @Modifying
     @Query("delete from Candidatura c where c.pessoa.id = :pessoaId")

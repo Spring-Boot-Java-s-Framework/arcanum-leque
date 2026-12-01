@@ -301,3 +301,7 @@ GET {{base}}/vagas/busca?area=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 ### aceitaIniciante não é booleano (400)
 GET {{base}}/vagas/busca?aceitaIniciante=talvez
+
+### Teste candidaturas
+GET {{base}}/pessoas/1/candidaturas
+
