@@ -1,6 +1,9 @@
 package br.com.arcanumleque.vaga.dto;
 
+import br.com.arcanumleque.comum.modelo.Senioridade;
+
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
@@ -13,7 +16,8 @@ import java.util.List;
  *
  * As anotações de validação aqui cuidam só da presença (campo ausente ou em
  * branco) e só valem com {@code @Valid} no controller; falha vira HTTP 400.
- * Tamanhos, senioridade existente, slug válido, regra do iniciante e
+ * A senioridade chega já convertida pelo Jackson ({@link Senioridade}):
+ * texto desconhecido também é 400. Tamanhos, slug válido, regra do iniciante e
  * duplicidade são verificados num lugar só, o {@code VagaService} (422).
  *
  * {@code aceitaIniciante} é {@code Boolean}, e não {@code boolean}, de
@@ -24,7 +28,7 @@ import java.util.List;
  *
  * @param titulo          nome da vaga (obrigatório, até 120 caracteres)
  * @param area            área de atuação (obrigatória)
- * @param senioridade     Estágio, Júnior, Pleno ou Sênior (obrigatória)
+ * @param senioridade     Estágio, Júnior, Pleno ou Sênior, em qualquer grafia (obrigatória)
  * @param empresaSlug     identificador textual da empresa (obrigatório)
  * @param descricao       texto longo (opcional)
  * @param local           modalidade e cidade (opcional)
@@ -41,8 +45,8 @@ public record VagaEntrada(
         @NotBlank(message = "A área é obrigatória")
         String area,
 
-        @NotBlank(message = "A senioridade é obrigatória")
-        String senioridade,
+        @NotNull(message = "A senioridade é obrigatória")
+        Senioridade senioridade,
 
         @NotBlank(message = "A empresa é obrigatória")
         String empresaSlug,

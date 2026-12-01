@@ -63,14 +63,14 @@ Content-Type: application/json
   "tecnologias": ["Cobol"]
 }
 
-### A mesma vaga de novo (409, duplicada)
+### A mesma vaga de novo, senioridade escrita JUNIOR (409, duplicada: JUNIOR vale como Júnior)
 POST {{base}}/vagas
 Content-Type: application/json
 
 {
   "titulo": "Pessoa Desenvolvedora Kotlin Júnior",
   "area": "Back-end",
-  "senioridade": "Júnior",
+  "senioridade": "JUNIOR",
   "empresaSlug": "aurora-tech"
 }
 
@@ -80,7 +80,7 @@ Content-Type: application/json
 
 {}
 
-### Senioridade inexistente (422)
+### Senioridade inexistente (400, "campos.senioridade")
 POST {{base}}/vagas
 Content-Type: application/json
 
@@ -193,7 +193,7 @@ Content-Type: application/json
   "email": "bruno@exemplo.com"
 }
 
-### Senioridade fora do enum (400)
+### Senioridade fora do enum (400, "campos.senioridade")
 POST {{base}}/pessoas
 Content-Type: application/json
 
@@ -215,7 +215,7 @@ Content-Type: application/json
   "senioridade": "PLENO"
 }
 
-### [1x] Cadastra uma segunda pessoa (201 + Location /pessoas/2)
+### [1x] Cadastra uma segunda pessoa, senioridade com acento (201 + Location /pessoas/2; responde "Júnior")
 POST {{base}}/pessoas
 Content-Type: application/json
 
@@ -223,7 +223,7 @@ Content-Type: application/json
   "nome": "Bruno Lima",
   "email": "bruno@exemplo.com",
   "area": "Dados",
-  "senioridade": "PLENO"
+  "senioridade": "Júnior"
 }
 
 ### Atualiza a pessoa 2 com o e-mail da pessoa 1 (409)

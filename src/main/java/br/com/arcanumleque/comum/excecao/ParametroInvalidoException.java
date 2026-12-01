@@ -1,10 +1,11 @@
 package br.com.arcanumleque.comum.excecao;
 
 /**
- * Sinaliza um parâmetro da requisição fora do que a API aceita (ex.: ordenar
- * por um campo que não é ordenável, página longe demais). É erro de quem
- * chama: o {@code TratadorDeErros} responde HTTP 400 com o parâmetro em
- * {@code campos}.
+ * Sinaliza um parâmetro ou campo da requisição fora do que a API aceita (ex.:
+ * ordenar por um campo que não é ordenável, página longe demais, senioridade
+ * desconhecida no corpo). É erro de quem chama: o {@code TratadorDeErros}
+ * responde HTTP 400 com o nome em {@code campos}. A mensagem vai para o
+ * cliente, então só leva texto escrito por nós.
  *
  * @author Carlos Neto
  * @since 2026-12-01
