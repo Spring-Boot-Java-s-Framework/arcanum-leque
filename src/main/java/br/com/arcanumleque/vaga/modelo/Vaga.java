@@ -1,0 +1,152 @@
+package br.com.arcanumleque.vaga.modelo;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import org.hibernate.annotations.BatchSize;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Entidade JPA da frente Vaga: vira a tabela {@code vaga}. Nunca sai pela API;
+ * a saída é sempre {@code VagaResposta}.
+ *
+ * É uma classe, e não um record, porque o JPA cria o objeto vazio e preenche os
+ * campos depois, lendo a linha do banco. Os métodos de leitura mantêm o nome do
+ * record antigo ({@code titulo()}, e não {@code getTitulo()}): o JPA lê direto
+ * dos campos, porque o {@code @Id} está num campo.
+ *
+ * A empresa ainda é guardada por valor ({@code empresaSlug}); vira chave
+ * estrangeira quando a entidade Empresa existir (frente 2).
+ *
+ * As tecnologias são muitos-para-muitos pela tabela do meio
+ * {@code vaga_tecnologia}; a Vaga é o lado dono. {@code Set}, e não
+ * {@code List}: a mesma tecnologia duas vezes na mesma vaga não faz sentido.
+ * {@code @BatchSize} busca as tecnologias de várias vagas numa consulta só,
+ * em vez de uma por vaga (o problema N+1).
+ *
+ * Os limites de tamanho moram aqui, uma vez só: o {@code VagaService} os usa
+ * nas regras, as colunas os usam no banco e a busca de {@code estatisticas}
+ * os usa na validação dos filtros.
+ *
+ * @author Carlos Neto
+ * @since 2026-10-13
+ */
+@Entity
+public class Vaga {
+
+    public static final int TITULO_MIN = 5;
+    public static final int TITULO_MAX = 120;
+    public static final int AREA_MAX = 60;
+    public static final int LOCAL_MAX = 80;
+    public static final int DESCRICAO_MAX = 2000;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = TITULO_MAX)
+    private String titulo;
+
+    @Column(length = DESCRICAO_MAX)
+    private String descricao;
+
+    @Column(nullable = false, length = AREA_MAX)
+    private String area;
+
+    @Column(nullable = false, length = 20)
+    private String senioridade;
+
+    @Column(length = LOCAL_MAX)
+    private String local;
+
+    @Column(nullable = false)
+    private boolean aceitaIniciante;
+
+    @Column(nullable = false, length = 80)
+    private String empresaSlug;
+
+    @ManyToMany
+    @JoinTable(name = "vaga_tecnologia",
+            joinColumns = @JoinColumn(name = "vaga_id"),
+            inverseJoinColumns = @JoinColumn(name = "tecnologia_id"))
+    @BatchSize(size = 20)
+    private Set<Tecnologia> tecnologias = new HashSet<>();
+
+    /**
+     * Exigido pelo JPA para montar a entidade a partir do banco.
+     */
+    protected Vaga() {
+    }
+
+    /**
+     * Vaga nova, ainda sem id (o banco gera o id ao salvar).
+     */
+    public Vaga(String titulo, String descricao, String area, String senioridade,
+                String local, boolean aceitaIniciante, String empresaSlug,
+                Set<Tecnologia> tecnologias) {
+        trocarDados(titulo, descricao, area, senioridade, local, aceitaIniciante,
+                empresaSlug, tecnologias);
+    }
+
+    /**
+     * Troca todos os dados menos o id: é o que o PUT faz. Dentro de uma
+     * transação, o JPA percebe a mudança sozinho e grava no commit, sem
+     * {@code save}.
+     */
+    public void trocarDados(String titulo, String descricao, String area, String senioridade,
+                            String local, boolean aceitaIniciante, String empresaSlug,
+                            Set<Tecnologia> tecnologias) {
+        this.titulo = titulo;
+        this.descricao = descricao;
+        this.area = area;
+        this.senioridade = senioridade;
+        this.local = local;
+        this.aceitaIniciante = aceitaIniciante;
+        this.empresaSlug = empresaSlug;
+        this.tecnologias.clear();
+        this.tecnologias.addAll(tecnologias);
+    }
+
+    public Long id() {
+        return id;
+    }
+
+    public String titulo() {
+        return titulo;
+    }
+
+    public String descricao() {
+        return descricao;
+    }
+
+    public String area() {
+        return area;
+    }
+
+    public String senioridade() {
+        return senioridade;
+    }
+
+    public String local() {
+        return local;
+    }
+
+    public boolean aceitaIniciante() {
+        return aceitaIniciante;
+    }
+
+    public String empresaSlug() {
+        return empresaSlug;
+    }
+
+    public Set<Tecnologia> tecnologias() {
+        return tecnologias;
+    }
+}
