@@ -2,16 +2,19 @@ package br.com.arcanumleque.vaga.modelo;
 
 import br.com.arcanumleque.comum.modelo.Senioridade;
 import br.com.arcanumleque.comum.modelo.SenioridadeConverter;
+import br.com.arcanumleque.empresa.modelo.Empresa;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import org.hibernate.annotations.BatchSize;
 
 import java.util.HashSet;
@@ -26,8 +29,12 @@ import java.util.Set;
  * record antigo ({@code titulo()}, e não {@code getTitulo()}): o JPA lê direto
  * dos campos, porque o {@code @Id} está num campo.
  *
- * A empresa ainda é guardada por valor ({@code empresaSlug}); vira chave
- * estrangeira quando a entidade Empresa existir (frente 2).
+ * A empresa é uma chave estrangeira: a coluna {@code empresa_id} aponta para
+ * a tabela {@code empresa}, e o banco recusa uma vaga sem empresa ou com uma
+ * empresa que não existe. É muitos-para-um (várias vagas, uma empresa) e
+ * preguiçosa ({@code LAZY}): a empresa só é lida do banco quando alguém a
+ * usa. Para quem chama a API nada muda: o JSON continua com
+ * {@code empresaSlug}.
  *
  * As tecnologias são muitos-para-muitos pela tabela do meio
  * {@code vaga_tecnologia}; a Vaga é o lado dono. {@code Set}, e não
@@ -77,8 +84,9 @@ public class Vaga {
     @Column(nullable = false)
     private boolean aceitaIniciante;
 
-    @Column(nullable = false, length = 80)
-    private String empresaSlug;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "empresa_id", nullable = false)
+    private Empresa empresa;
 
     @ManyToMany
     @JoinTable(name = "vaga_tecnologia",
@@ -97,10 +105,10 @@ public class Vaga {
      * Vaga nova, ainda sem id (o banco gera o id ao salvar).
      */
     public Vaga(String titulo, String descricao, String area, Senioridade senioridade,
-                String local, boolean aceitaIniciante, String empresaSlug,
+                String local, boolean aceitaIniciante, Empresa empresa,
                 Set<Tecnologia> tecnologias) {
         trocarDados(titulo, descricao, area, senioridade, local, aceitaIniciante,
-                empresaSlug, tecnologias);
+                empresa, tecnologias);
     }
 
     /**
@@ -109,7 +117,7 @@ public class Vaga {
      * {@code save}.
      */
     public void trocarDados(String titulo, String descricao, String area, Senioridade senioridade,
-                            String local, boolean aceitaIniciante, String empresaSlug,
+                            String local, boolean aceitaIniciante, Empresa empresa,
                             Set<Tecnologia> tecnologias) {
         this.titulo = titulo;
         this.descricao = descricao;
@@ -117,7 +125,7 @@ public class Vaga {
         this.senioridade = senioridade;
         this.local = local;
         this.aceitaIniciante = aceitaIniciante;
-        this.empresaSlug = empresaSlug;
+        this.empresa = empresa;
         this.tecnologias.clear();
         this.tecnologias.addAll(tecnologias);
     }
@@ -150,8 +158,8 @@ public class Vaga {
         return aceitaIniciante;
     }
 
-    public String empresaSlug() {
-        return empresaSlug;
+    public Empresa empresa() {
+        return empresa;
     }
 
     public Set<Tecnologia> tecnologias() {

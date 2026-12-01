@@ -12,7 +12,8 @@ import java.util.List;
  * A conversão {@link Vaga} → {@code VagaResposta} mora aqui, em
  * {@link #de(Vaga)}, e é a única do projeto: a frente {@code vaga} e a busca
  * de {@code estatisticas} chamam o mesmo método, então o formato nunca diverge.
- * Precisa rodar dentro de uma transação, porque lê as tecnologias da vaga.
+ * Precisa rodar dentro de uma transação, porque lê as tecnologias e a
+ * empresa da vaga (as duas vêm do banco sob demanda).
  *
  * @param id              identificador gerado pelo banco
  * @param titulo          nome da vaga
@@ -44,6 +45,6 @@ public record VagaResposta(
     public static VagaResposta de(Vaga v) {
         List<String> nomes = v.tecnologias().stream().map(Tecnologia::nome).sorted().toList();
         return new VagaResposta(v.id(), v.titulo(), v.descricao(), v.area(), v.senioridade(),
-                v.local(), v.aceitaIniciante(), v.empresaSlug(), nomes);
+                v.local(), v.aceitaIniciante(), v.empresa().slug(), nomes);
     }
 }
