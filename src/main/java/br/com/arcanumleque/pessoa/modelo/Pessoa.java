@@ -1,8 +1,25 @@
-package br.edu.faculdade.pessoa;
+package br.com.arcanumleque.pessoa.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-import jakarta.persistence.*;
-
+/**
+ * Entidade JPA da frente Pessoa: vira a tabela {@code pessoa}. Nunca sai pela
+ * API; a saída é sempre {@code PessoaResposta}.
+ *
+ * É uma classe (e não um record) porque o JPA precisa de construtor vazio e de
+ * campos alteráveis. Os getters e setters são só acesso aos campos e por isso
+ * não levam Javadoc próprio.
+ *
+ * @author Rosane Neckel
+ * @since 2026-09-29
+ */
 @Entity
 @Table(name = "pessoa")
 public class Pessoa {
@@ -23,19 +40,20 @@ public class Pessoa {
     @Column(nullable = false)
     private Senioridade senioridade;
 
+    /**
+     * Construtor vazio exigido pelo JPA para montar a entidade a partir do banco.
+     */
     public Pessoa() {
     }
 
+    /**
+     * Pessoa nova, ainda sem id (o banco gera o id ao salvar).
+     */
     public Pessoa(String nome, String email, String area, Senioridade senioridade) {
         this.nome = nome;
         this.email = email;
         this.area = area;
         this.senioridade = senioridade;
-    }
-
-    public Pessoa(Long id, String nome, String email, String area, Senioridade senioridade) {
-        this(nome, email, area, senioridade);
-        this.id = id;
     }
 
     public Long getId() {
@@ -58,10 +76,6 @@ public class Pessoa {
         return senioridade;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -78,6 +92,4 @@ public class Pessoa {
         this.senioridade = senioridade;
     }
 }
-
-
 
