@@ -323,6 +323,12 @@ Content-Type: application/json
 
 {}
 
+### Segue o Location: a candidatura 5 do Bruno (200)
+GET {{base}}/pessoas/2/candidaturas/5
+
+### Candidatura de outra pessoa (404: a 3 é do Bruno)
+GET {{base}}/pessoas/1/candidaturas/3
+
 ### Pessoa inexistente (404)
 POST {{base}}/pessoas/99/candidaturas
 Content-Type: application/json

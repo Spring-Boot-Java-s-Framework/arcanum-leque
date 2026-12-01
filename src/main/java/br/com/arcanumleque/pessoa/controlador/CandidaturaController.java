@@ -26,6 +26,7 @@ import java.util.List;
  *
  * Rotas:
  *   GET    /pessoas/{pessoaId}/candidaturas                  200 | 404
+ *   GET    /pessoas/{pessoaId}/candidaturas/{candidaturaId}  200 | 404
  *   POST   /pessoas/{pessoaId}/candidaturas                  201 (Location) | 400 | 404 | 409
  *   DELETE /pessoas/{pessoaId}/candidaturas/{candidaturaId}  204 | 404
  *
@@ -45,6 +46,12 @@ public class CandidaturaController {
     @GetMapping
     public List<CandidaturaResposta> listar(@PathVariable Long pessoaId) {
         return candidaturaService.listar(pessoaId);
+    }
+
+    @GetMapping("/{candidaturaId}")
+    public CandidaturaResposta buscarPorId(@PathVariable Long pessoaId,
+                                           @PathVariable Long candidaturaId) {
+        return candidaturaService.buscarPorId(pessoaId, candidaturaId);
     }
 
     @PostMapping
