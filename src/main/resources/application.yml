@@ -48,6 +48,8 @@ spring:
       data-locations:
         - classpath:dados/vagas.sql
         - classpath:dados/tecnologias.sql
+        - classpath:dados/pessoas.sql
+        - classpath:dados/candidaturas.sql
 
   # Teto do ?size= da paginação: pedir mais que 20 não é erro, vem 20.
   data:
