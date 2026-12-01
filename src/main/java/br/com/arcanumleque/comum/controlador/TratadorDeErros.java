@@ -1,10 +1,12 @@
 package br.com.arcanumleque.comum.controlador;
 
 import br.com.arcanumleque.comum.excecao.ConflitoException;
+import br.com.arcanumleque.comum.excecao.ParametroInvalidoException;
 import br.com.arcanumleque.comum.excecao.RecursoNaoEncontradoException;
 import br.com.arcanumleque.comum.excecao.RegraDeNegocioException;
 
 import jakarta.validation.ConstraintViolationException;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -104,6 +106,27 @@ public class TratadorDeErros {
         Map<String, String> erros = new LinkedHashMap<>();
         erros.put("sort", "campo de ordenação inexistente: " + e.getPropertyName());
         return dadosInvalidos("Um ou mais parâmetros estão inválidos.", erros);
+    }
+
+    /**
+     * 400: parâmetro fora do que a API aceita (ordenação não permitida, página
+     * longe demais), com o parâmetro em {@code campos}.
+     */
+    @ExceptionHandler(ParametroInvalidoException.class)
+    public ProblemDetail parametroForaDoPermitido(ParametroInvalidoException e) {
+        Map<String, String> erros = new LinkedHashMap<>();
+        erros.put(e.getParametro(), e.getMessage());
+        return dadosInvalidos("Um ou mais parâmetros estão inválidos.", erros);
+    }
+
+    /**
+     * 400: a URL traz bytes que não são UTF-8 válido (ex.: {@code ?area=Est%E1gio}).
+     * O Tomcat recusa ao ler o parâmetro; sem este tratamento viraria 500.
+     */
+    @ExceptionHandler(InvalidParameterException.class)
+    public ProblemDetail parametroComCodificacaoInvalida() {
+        return problema(HttpStatus.BAD_REQUEST, "Dados inválidos",
+                "A URL tem caracteres com codificação inválida; use UTF-8.");
     }
 
     /**

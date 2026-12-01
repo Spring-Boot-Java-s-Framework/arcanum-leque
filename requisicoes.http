@@ -1,6 +1,8 @@
 ### =========================================================================
 ### Leque de Vagas — todas as rotas, com o status esperado de cada uma.
 ### Rode de cima para baixo num banco novo (o professor corrige assim).
+### As chamadas marcadas [1x] só dão o status esperado na primeira execução
+### (criam ou apagam dados); para repetir, use um banco novo.
 ### O app inteiro precisa do .env para subir (o JPA conecta no banco).
 ### Cada frente mantém a própria seção.
 ### =========================================================================
@@ -22,13 +24,19 @@ GET {{base}}/vagas?size=100
 ### Ordenação por campo que não existe (400)
 GET {{base}}/vagas?sort=xyz
 
+### Ordenação por lista (tecnologias) não é permitida (400)
+GET {{base}}/vagas?sort=tecnologias
+
+### Página longe demais (400)
+GET {{base}}/vagas?page=2147483647
+
 ### Uma vaga, com descrição e tecnologias (200)
 GET {{base}}/vagas/1
 
 ### Vaga inexistente (404, Problem Details)
 GET {{base}}/vagas/999
 
-### Cria uma vaga com tecnologias (201 + Location /vagas/13)
+### [1x] Cria uma vaga com tecnologias (201 + Location /vagas/13)
 POST {{base}}/vagas
 Content-Type: application/json
 
@@ -114,6 +122,17 @@ Content-Type: application/json
   "tecnologias": ["React", "TypeScript"]
 }
 
+### Atualiza a vaga 3 com o título de outra vaga da mesma empresa (409)
+PUT {{base}}/vagas/3
+Content-Type: application/json
+
+{
+  "titulo": "Analista de Dados Júnior",
+  "area": "Dados",
+  "senioridade": "Júnior",
+  "empresaSlug": "nuvem-rosa"
+}
+
 ### Atualiza vaga inexistente (404)
 PUT {{base}}/vagas/999
 Content-Type: application/json
@@ -125,7 +144,7 @@ Content-Type: application/json
   "empresaSlug": "nuvem-rosa"
 }
 
-### Remove a vaga 12 (204)
+### [1x] Remove a vaga 12 (204)
 DELETE {{base}}/vagas/12
 
 ### Remove de novo (404)
@@ -143,7 +162,7 @@ DELETE {{base}}/vagas/12
 ### Lista as pessoas (200)
 GET {{base}}/pessoas
 
-### Cadastra uma pessoa (201 + Location)
+### [1x] Cadastra uma pessoa (201 + Location /pessoas/1)
 POST {{base}}/pessoas
 Content-Type: application/json
 
@@ -185,10 +204,43 @@ Content-Type: application/json
   "senioridade": "NINJA"
 }
 
-### A pessoa cadastrada (200)
+### E-mail inválido (400, "campos.email")
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno",
+  "email": "bruno-sem-arroba",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### [1x] Cadastra uma segunda pessoa (201 + Location /pessoas/2)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno Lima",
+  "email": "bruno@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### Atualiza a pessoa 2 com o e-mail da pessoa 1 (409)
+PUT {{base}}/pessoas/2
+Content-Type: application/json
+
+{
+  "nome": "Bruno Lima",
+  "email": "ana.souza@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### [1x] A pessoa cadastrada (200)
 GET {{base}}/pessoas/1
 
-### Atualiza a pessoa 1 (200)
+### [1x] Atualiza a pessoa 1 (200)
 PUT {{base}}/pessoas/1
 Content-Type: application/json
 
@@ -216,7 +268,7 @@ GET {{base}}/pessoas/999999
 ### Id que não é número (400)
 GET {{base}}/pessoas/abc
 
-### Remove a pessoa 1 (204)
+### [1x] Remove a pessoa 1 (204)
 DELETE {{base}}/pessoas/1
 
 ### Remove de novo (404)

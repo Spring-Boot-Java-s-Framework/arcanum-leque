@@ -1,6 +1,7 @@
 package br.com.arcanumleque.vaga.servico;
 
 import br.com.arcanumleque.comum.dto.Pagina;
+import br.com.arcanumleque.comum.excecao.ParametroInvalidoException;
 import br.com.arcanumleque.comum.excecao.RegraDeNegocioException;
 import br.com.arcanumleque.vaga.dto.VagaEntrada;
 import br.com.arcanumleque.vaga.dto.VagaResposta;
@@ -17,8 +18,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -73,6 +74,12 @@ public class VagaService {
 
     private static final List<String> SENIORIDADES_SEM_INICIANTE = List.of("Pleno", "Sênior");
 
+    private static final Set<String> ORDENAVEIS =
+            Set.of("id", "titulo", "area", "senioridade", "local", "aceitaIniciante", "empresaSlug");
+
+    private static final int MAX_TECNOLOGIAS = 20;
+    private static final int TECNOLOGIA_MAX = 60;
+
     private final VagaRepository vagaRepository;
     private final TecnologiaRepository tecnologiaRepository;
 
@@ -91,9 +98,25 @@ public class VagaService {
      * Lista uma página de vagas. Tamanho e ordenação vêm do cliente
      * ({@code ?page=&size=&sort=}); o teto de tamanho é configurado no
      * {@code application.yml}.
+     *
+     * Só os campos simples da vaga são ordenáveis (lista de permitidos):
+     * ordenar por uma coleção, como {@code tecnologias}, faria o banco juntar
+     * as tabelas e sumir com as vagas sem tecnologia. Uma página tão longe que
+     * o deslocamento passa do maior inteiro também é recusada.
+     *
+     * @throws ParametroInvalidoException se a ordenação ou a página não forem aceitas
      */
     @Transactional(readOnly = true)
     public Pagina<VagaResposta> listar(Pageable pageable) {
+        pageable.getSort().forEach(ordem -> {
+            if (!ORDENAVEIS.contains(ordem.getProperty())) {
+                throw new ParametroInvalidoException("sort",
+                        "Não dá para ordenar por esse campo. Use: " + String.join(", ", ORDENAVEIS.stream().sorted().toList()) + ".");
+            }
+        });
+        if (pageable.isPaged() && pageable.getOffset() > Integer.MAX_VALUE - pageable.getPageSize()) {
+            throw new ParametroInvalidoException("page", "Página fora do limite.");
+        }
         return Pagina.de(vagaRepository.findAll(pageable), VagaResposta::de);
     }
 
@@ -196,12 +219,19 @@ public class VagaService {
     }
 
     /**
-     * Apara o texto e confere os limites de tamanho.
+     * Apara o texto e confere os limites de tamanho. Recusa o caractere nulo
+     * ({@code \u0000}), que o PostgreSQL não aceita em texto e que, sem esta
+     * checagem, só estouraria no banco.
      *
-     * @throws RegraDeNegocioException se ficar menor que o mínimo ou maior que o máximo
+     * @throws RegraDeNegocioException se ficar menor que o mínimo, maior que o
+     *                                 máximo ou tiver caractere nulo
      */
     private String limitar(String campo, String valor, int minimo, int maximo) {
         String texto = valor == null ? "" : valor.trim();
+        if (texto.indexOf('\u0000') >= 0) {
+            throw new RegraDeNegocioException(
+                    "O campo '%s' tem um caractere inválido.".formatted(campo));
+        }
         if (texto.length() < minimo) {
             throw new RegraDeNegocioException(
                     "O campo '%s' precisa ter pelo menos %d caractere(s).".formatted(campo, minimo));
@@ -253,21 +283,40 @@ public class VagaService {
     }
 
     /**
-     * Troca os nomes pelas tecnologias do catálogo. Lista ausente vira
-     * conjunto vazio.
+     * Troca os nomes pelas tecnologias do catálogo, ignorando caixa e acento
+     * ("sql" encontra "SQL"). Lista ausente vira conjunto vazio; repetidos
+     * contam uma vez. O catálogo é pequeno, então é lido inteiro de uma vez.
+     * Limites (quantidade e tamanho de cada nome) impedem que a resposta de
+     * erro devolva entradas enormes.
      *
-     * @throws RegraDeNegocioException se algum nome não estiver no catálogo
+     * @throws RegraDeNegocioException se houver nomes demais, nome longo demais
+     *                                 ou algum nome fora do catálogo
      */
     private Set<Tecnologia> tecnologiasDoCatalogo(List<String> nomes) {
         if (nomes == null || nomes.isEmpty()) {
             return new HashSet<>();
         }
-        Set<String> pedidos = nomes.stream()
-                .map(nome -> nome == null ? "" : nome.trim())
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-        Set<Tecnologia> encontradas = new HashSet<>(tecnologiaRepository.findByNomeIn(pedidos));
-        Set<String> conhecidas = encontradas.stream().map(Tecnologia::nome).collect(Collectors.toSet());
-        List<String> desconhecidas = pedidos.stream().filter(n -> !conhecidas.contains(n)).toList();
+        if (nomes.size() > MAX_TECNOLOGIAS) {
+            throw new RegraDeNegocioException(
+                    "Uma vaga pode ter no máximo %d tecnologias.".formatted(MAX_TECNOLOGIAS));
+        }
+        Map<String, Tecnologia> catalogo = tecnologiaRepository.findAll().stream()
+                .collect(Collectors.toMap(t -> semAcento(t.nome()), t -> t));
+        Set<Tecnologia> encontradas = new HashSet<>();
+        List<String> desconhecidas = new ArrayList<>();
+        for (String nome : nomes) {
+            String limpo = nome == null ? "" : nome.trim();
+            if (limpo.length() > TECNOLOGIA_MAX) {
+                throw new RegraDeNegocioException(
+                        "O nome de uma tecnologia não pode passar de %d caracteres.".formatted(TECNOLOGIA_MAX));
+            }
+            Tecnologia achada = catalogo.get(semAcento(limpo));
+            if (achada != null) {
+                encontradas.add(achada);
+            } else if (!desconhecidas.contains(limpo)) {
+                desconhecidas.add(limpo);
+            }
+        }
         if (!desconhecidas.isEmpty()) {
             throw new RegraDeNegocioException(
                     "Tecnologia fora do catálogo: %s.".formatted(String.join(", ", desconhecidas)));
