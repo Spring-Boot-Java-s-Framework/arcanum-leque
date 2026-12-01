@@ -2,6 +2,7 @@ package br.com.arcanumleque.pessoa.controlador;
 
 import br.com.arcanumleque.pessoa.dto.CandidaturaEntrada;
 import br.com.arcanumleque.pessoa.dto.CandidaturaResposta;
+import br.com.arcanumleque.pessoa.dto.CandidaturaLoteEntrada;
 import br.com.arcanumleque.pessoa.servico.CandidaturaService;
 
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.http.HttpStatus;
 
 import java.net.URI;
 import java.util.List;
@@ -53,6 +55,13 @@ public class CandidaturaController {
         URI onde = uriBuilder.path("/pessoas/{pessoaId}/candidaturas/{id}")
                 .buildAndExpand(pessoaId, criada.id()).toUri();
         return ResponseEntity.created(onde).body(criada);
+    }
+
+    @PostMapping("/lote")
+    public ResponseEntity<List<CandidaturaResposta>> criarEmLote(@PathVariable Long pessoaId,
+                                                                 @Valid @RequestBody CandidaturaLoteEntrada lote) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(candidaturaService.criarEmLote(pessoaId, lote));
     }
 
     @DeleteMapping("/{candidaturaId}")

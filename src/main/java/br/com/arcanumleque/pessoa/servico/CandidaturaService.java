@@ -3,6 +3,7 @@ package br.com.arcanumleque.pessoa.servico;
 import br.com.arcanumleque.comum.excecao.ParametroInvalidoException;
 import br.com.arcanumleque.pessoa.dto.CandidaturaEntrada;
 import br.com.arcanumleque.pessoa.dto.CandidaturaResposta;
+import br.com.arcanumleque.pessoa.dto.CandidaturaLoteEntrada;
 import br.com.arcanumleque.pessoa.excecao.CandidaturaDuplicadaException;
 import br.com.arcanumleque.pessoa.excecao.CandidaturaNaoEncontradaException;
 import br.com.arcanumleque.pessoa.excecao.PessoaNaoEncontradaException;
@@ -58,6 +59,17 @@ public class CandidaturaService {
         Candidatura salva = candidatar(pessoa, entrada.vagaId(), "vagaId");
         log.info("Candidatura criada: id={}, pessoa={}", salva.getId(), pessoaId);
         return CandidaturaResposta.de(salva);
+    }
+
+    @Transactional
+    public List<CandidaturaResposta> criarEmLote(Long pessoaId, CandidaturaLoteEntrada lote) {
+        Pessoa pessoa = exigirPessoa(pessoaId);
+        List<CandidaturaResposta> criadas = lote.vagaIds().stream()
+                .map(vagaId -> candidatar(pessoa, vagaId, "vagaIds"))
+                .map(CandidaturaResposta::de)
+                .toList();
+        log.info("Lote de candidaturas: pessoa={}, quantidade={}", pessoaId, criadas.size());
+        return criadas;
     }
 
     @Transactional
