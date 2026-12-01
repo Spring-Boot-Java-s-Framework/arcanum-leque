@@ -1,7 +1,7 @@
 package br.com.arcanumleque.pessoa.dto;
 
+import br.com.arcanumleque.comum.modelo.Senioridade;
 import br.com.arcanumleque.pessoa.modelo.Pessoa;
-import br.com.arcanumleque.pessoa.modelo.Senioridade;
 
 /**
  * Contrato de saída da frente Pessoa. A entidade {@link Pessoa} nunca sai pela

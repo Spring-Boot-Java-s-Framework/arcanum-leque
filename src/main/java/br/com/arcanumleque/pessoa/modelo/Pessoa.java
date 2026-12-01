@@ -1,5 +1,7 @@
 package br.com.arcanumleque.pessoa.modelo;
 
+import br.com.arcanumleque.comum.modelo.Senioridade;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
