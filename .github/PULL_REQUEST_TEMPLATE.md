@@ -1,13 +1,8 @@
-<!--
-  Título no padrão Conventional Commits: "feat(vaga): record + repository + rotas".
-  Um PR por frente / por passo lógico. Mantenha pequeno e revisável.
-  Base do PR = `develop` (nunca `main`). Origem = sua branch feat/* no seu fork.
-  Fluxo completo: .github/CONTRIBUTING.md
--->
+## O que muda
 
-## O que este PR faz
+<!-- Uma ou duas frases: o quê e por quê. -->
 
-<!-- 1–3 frases. Qual frente / qual parte do Desafio 02. -->
+Refs #
 
 ## Frente
 
@@ -15,38 +10,19 @@
 - [ ] Empresa
 - [ ] Pessoa
 - [ ] Estatísticas
-- [ ] Infra / documentação
-
-## Checklist do Desafio 02
-
-- [ ] Injeção de dependência **apenas por construtor**, em campo `final`
-- [ ] **Nenhum `new`** entre classes do projeto
-- [ ] Estereótipos corretos: `@Repository` / `@Service` / `@RestController`
-- [ ] **Sem regra de negócio no controller** (nada de `if`/`for` de decisão)
-- [ ] `record`s **sem** anotação do Spring
-- [ ] Nomes exigidos pelo enunciado em português (`titulo`, `todas()`, `porArea`, …)
-- [ ] Persistência é **lista em memória** (sem banco / sem JPA)
-- [ ] As rotas da frente respondem no Postman
-- [ ] `empresaSlug` das vagas casa com `slug` das empresas (se aplicável)
-- [ ] Números de `/estatisticas` batem com `/vagas` (se aplicável)
-
-## Checklist geral
-
-- [ ] Fork + branch `feat/<frente>`; **base do PR = `develop`**
-- [ ] Commits no padrão Conventional Commits
-- [ ] Branch sincronizada com `upstream/develop` (rebase, sem conflitos)
-- [ ] `README.md` atualizado se mudou algo relevante (equipe, rotas, decisões)
-- [ ] Decisão nova registrada em `academic/planning/` (PT **e** `.en.md`)
-- [ ] Documentação bilíngue mantida em par (`*.md` + `*.en.md`)
+- [ ] Repositório (todas)
 
 ## Como testar
 
-```bash
-# ex.:
-# cd academic/src && ./mvnw spring-boot:run
-# curl http://localhost:8080/vagas
-```
+<!-- Quais chamadas do requisicoes.http rodar e o que esperar. -->
 
-## Notas para quem revisa
+## Checklist
 
-<!-- Pontos de atenção, decisões em aberto, o que NÃO revisar aqui. -->
+- [ ] Branch `tipo/<N>-slug` saindo da `develop`, PR para a `develop`
+- [ ] `./mvnw verify` verde
+- [ ] Nenhuma rota nova responde 500 (erros em Problem Details)
+- [ ] Controller sem regra de negócio; injeção por construtor com `final`
+- [ ] Entrada e saída por DTO (`XEntrada` / `XResposta`)
+- [ ] Javadoc com `@author` e `@since` nas classes novas; sem comentário no meio do código
+- [ ] Rotas novas no `requisicoes.http` com o status esperado
+- [ ] Mudança de contrato registrada no README (se houver)
