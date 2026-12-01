@@ -14,7 +14,7 @@
 
   <groupId>br.com.arcanumleque</groupId>
   <artifactId>arcanum-leque</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <name>arcanum-leque</name>
   <description>Backend (API REST) do Leque de Vagas</description>
 
