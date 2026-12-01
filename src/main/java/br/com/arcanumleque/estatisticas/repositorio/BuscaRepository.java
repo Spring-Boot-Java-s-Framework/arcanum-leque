@@ -20,13 +20,20 @@ public interface BuscaRepository extends Repository<Vaga, Long> {
 
     /**
      * Vagas que passam em todos os filtros, em ordem de id. Filtro
-     * {@code null} é ignorado. O {@code cast(:area as String)} diz ao
-     * PostgreSQL o tipo do parâmetro; sem ele, área nula dá erro. A área
-     * ignora maiúsculas e minúsculas.
+     * {@code null} é ignorado.
+     *
+     * A área ignora caixa e acento: o banco deixa a área da vaga em
+     * minúsculas e troca as letras acentuadas pelas sem acento com
+     * {@code translate} (existe no PostgreSQL e no H2 dos testes); o filtro já
+     * chega assim do service ("Dádos" encontra "Dados"). O
+     * {@code cast(:area as String)} diz ao PostgreSQL o tipo do parâmetro; sem
+     * ele, área nula dá erro.
      */
     @Query("""
             select v from Vaga v
-            where (cast(:area as String) is null or lower(v.area) = lower(cast(:area as String)))
+            where (cast(:area as String) is null
+                   or function('translate', lower(v.area), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')
+                      = cast(:area as String))
               and (:senioridade is null or v.senioridade = :senioridade)
               and (:aceitaIniciante is null or v.aceitaIniciante = :aceitaIniciante)
             order by v.id

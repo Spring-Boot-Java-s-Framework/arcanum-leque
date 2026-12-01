@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
+
+import static br.com.arcanumleque.comum.texto.Textos.semAcento;
 
 /**
  * Filtros da busca de vagas. A filtragem é feita no banco pelo
@@ -30,20 +33,21 @@ public class BuscaService {
     }
 
     /**
-     * Aplica os filtros; filtro {@code null} é ignorado. A senioridade aceita
-     * qualquer grafia ("junior" encontra "Júnior"); uma senioridade
-     * desconhecida devolve lista vazia sem ir ao banco. Roda numa transação de
-     * leitura porque a resposta lê as tecnologias de cada vaga.
+     * Aplica os filtros; filtro {@code null} é ignorado. Área e senioridade
+     * ignoram caixa, acento e espaços nas pontas ("dádos" encontra "Dados",
+     * "junior" encontra "Júnior"). Uma senioridade desconhecida devolve lista
+     * vazia sem ir ao banco. Roda numa transação de leitura porque a resposta
+     * lê as tecnologias de cada vaga.
      */
     @Transactional(readOnly = true)
     public List<VagaResposta> buscar(String area, String senioridade, Boolean aceitaIniciante) {
-        if (senioridade != null && Senioridade.talvez(senioridade).isEmpty()) {
+        Optional<Senioridade> nivel = Senioridade.talvez(senioridade);
+        if (senioridade != null && nivel.isEmpty()) {
             return List.of();
         }
-        Senioridade nivel = Senioridade.talvez(senioridade).orElse(null);
-        String areaLimpa = area == null ? null : area.trim();
+        String areaSemAcento = area == null ? null : semAcento(area);
 
-        return buscaRepository.buscar(areaLimpa, nivel, aceitaIniciante).stream()
+        return buscaRepository.buscar(areaSemAcento, nivel.orElse(null), aceitaIniciante).stream()
                 .map(VagaResposta::de)
                 .toList();
     }
