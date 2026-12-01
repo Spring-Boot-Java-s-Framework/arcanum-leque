@@ -34,7 +34,8 @@ public class EstatisticasService {
     /**
      * Agrupa as vagas por área e por senioridade e conta cada grupo. O
      * {@link TreeMap} deixa as chaves em ordem alfabética, então a resposta é
-     * sempre igual para os mesmos dados.
+     * sempre igual para os mesmos dados. A senioridade é agrupada pelo rótulo
+     * ("Júnior"), o mesmo texto que a API mostra.
      */
     @Transactional(readOnly = true)
     public EstatisticasResposta calcular() {
@@ -50,7 +51,7 @@ public class EstatisticasService {
                 .collect(Collectors.groupingBy(Vaga::area, TreeMap::new, Collectors.counting()));
 
         Map<String, Long> porSenioridade = vagas.stream()
-                .collect(Collectors.groupingBy(Vaga::senioridade, TreeMap::new, Collectors.counting()));
+                .collect(Collectors.groupingBy(vaga -> vaga.senioridade().rotulo(), TreeMap::new, Collectors.counting()));
 
         return new EstatisticasResposta(totalDeVagas, aceitamIniciante, porArea, porSenioridade);
     }
