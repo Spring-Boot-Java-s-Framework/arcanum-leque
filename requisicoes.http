@@ -155,20 +155,21 @@ DELETE {{base}}/vagas/12
 ### =========================================================================
 
 ### =========================================================================
-### Frente 3 — Pessoa (Rosane Neckel)
-### Num banco novo, a primeira pessoa cadastrada recebe o id 1.
+### Frente 3 — Pessoa e candidatura (Rosane Neckel)
+### Num banco novo, a carga cria as pessoas 1 a 6 (Ana é a 1, Fábio é a 6)
+### e 4 candidaturas (Ana tem 2). A primeira pessoa cadastrada aqui é a 7.
 ### =========================================================================
 
-### Lista as pessoas (200)
+### Lista as pessoas (200, as 6 da carga)
 GET {{base}}/pessoas
 
-### [1x] Cadastra uma pessoa (201 + Location /pessoas/1)
+### [1x] Cadastra uma pessoa (201 + Location /pessoas/7)
 POST {{base}}/pessoas
 Content-Type: application/json
 
 {
-  "nome": "Ana Souza",
-  "email": "ana.souza@exemplo.com",
+  "nome": "Gabriela Souza",
+  "email": "gabriela.souza@exemplo.com",
   "area": "Back-end",
   "senioridade": "JUNIOR"
 }
@@ -178,8 +179,30 @@ POST {{base}}/pessoas
 Content-Type: application/json
 
 {
-  "nome": "Outra Ana",
-  "email": "ana.souza@exemplo.com",
+  "nome": "Outra Gabriela",
+  "email": "gabriela.souza@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### Mesmo e-mail com maiúsculas e espaços (409: o e-mail não diferencia caixa)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Gabriela de Novo",
+  "email": "  Gabriela.SOUZA@Exemplo.com ",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### E-mail da carga (409)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Ana Repetida",
+  "email": "ana@exemplo.com",
   "area": "Dados",
   "senioridade": "PLENO"
 }
@@ -189,8 +212,8 @@ POST {{base}}/pessoas
 Content-Type: application/json
 
 {
-  "nome": "Bruno",
-  "email": "bruno@exemplo.com"
+  "nome": "Heitor",
+  "email": "heitor@exemplo.com"
 }
 
 ### Senioridade fora do enum (400)
@@ -198,8 +221,8 @@ POST {{base}}/pessoas
 Content-Type: application/json
 
 {
-  "nome": "Bruno",
-  "email": "bruno@exemplo.com",
+  "nome": "Heitor",
+  "email": "heitor@exemplo.com",
   "area": "Dados",
   "senioridade": "NINJA"
 }
@@ -209,19 +232,8 @@ POST {{base}}/pessoas
 Content-Type: application/json
 
 {
-  "nome": "Bruno",
-  "email": "bruno-sem-arroba",
-  "area": "Dados",
-  "senioridade": "PLENO"
-}
-
-### [1x] Cadastra uma segunda pessoa (201 + Location /pessoas/2)
-POST {{base}}/pessoas
-Content-Type: application/json
-
-{
-  "nome": "Bruno Lima",
-  "email": "bruno@exemplo.com",
+  "nome": "Heitor",
+  "email": "heitor-sem-arroba",
   "area": "Dados",
   "senioridade": "PLENO"
 }
@@ -231,22 +243,22 @@ PUT {{base}}/pessoas/2
 Content-Type: application/json
 
 {
-  "nome": "Bruno Lima",
-  "email": "ana.souza@exemplo.com",
-  "area": "Dados",
-  "senioridade": "PLENO"
+  "nome": "Bruno Sales",
+  "email": "ana@exemplo.com",
+  "area": "Back-end",
+  "senioridade": "JUNIOR"
 }
 
-### [1x] A pessoa cadastrada (200)
-GET {{base}}/pessoas/1
+### A pessoa 7 (200)
+GET {{base}}/pessoas/7
 
-### [1x] Atualiza a pessoa 1 (200)
-PUT {{base}}/pessoas/1
+### [1x] Atualiza a pessoa 7 (200)
+PUT {{base}}/pessoas/7
 Content-Type: application/json
 
 {
-  "nome": "Ana Souza Lima",
-  "email": "ana.souza@exemplo.com",
+  "nome": "Gabriela Souza Lima",
+  "email": "gabriela.souza@exemplo.com",
   "area": "Dados",
   "senioridade": "PLENO"
 }
@@ -268,11 +280,85 @@ GET {{base}}/pessoas/999999
 ### Id que não é número (400)
 GET {{base}}/pessoas/abc
 
-### [1x] Remove a pessoa 1 (204)
+### ---------- Candidaturas ----------
+
+### Candidaturas da Ana (200, 2 itens)
+GET {{base}}/pessoas/1/candidaturas
+
+### Candidaturas de pessoa inexistente (404)
+GET {{base}}/pessoas/99/candidaturas
+
+### [1x] Bruno se candidata à vaga 6 (201 + Location /pessoas/2/candidaturas/5)
+POST {{base}}/pessoas/2/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 6 }
+
+### A mesma candidatura de novo (409)
+POST {{base}}/pessoas/2/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 6 }
+
+### Vaga inexistente (400, "campos.vagaId")
+POST {{base}}/pessoas/2/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 999 }
+
+### Sem vagaId (400)
+POST {{base}}/pessoas/2/candidaturas
+Content-Type: application/json
+
+{}
+
+### Pessoa inexistente (404)
+POST {{base}}/pessoas/99/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 6 }
+
+### Lote com uma vaga inexistente (400, "campos.vagaIds", e nada gravado)
+POST {{base}}/pessoas/6/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [2, 3, 999] }
+
+### Fábio continua sem candidaturas (200, lista vazia: o lote foi tudo ou nada)
+GET {{base}}/pessoas/6/candidaturas
+
+### Lote vazio (400)
+POST {{base}}/pessoas/6/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [] }
+
+### [1x] Lote válido (201 com as 2 candidaturas)
+POST {{base}}/pessoas/6/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [2, 3] }
+
+### Desistir de candidatura de outra pessoa (404: a 3 é do Bruno)
+DELETE {{base}}/pessoas/1/candidaturas/3
+
+### [1x] Carla desiste da candidatura 4 (204)
+DELETE {{base}}/pessoas/3/candidaturas/4
+
+### Desiste de novo (404)
+DELETE {{base}}/pessoas/3/candidaturas/4
+
+### ---------- Apagar pessoa apaga as candidaturas ----------
+
+### [1x] Remove a Ana e as 2 candidaturas dela (204)
 DELETE {{base}}/pessoas/1
+
+### Candidaturas da Ana depois do delete (404: a pessoa não existe mais)
+GET {{base}}/pessoas/1/candidaturas
 
 ### Remove de novo (404)
 DELETE {{base}}/pessoas/1
+
 
 ### =========================================================================
 ### Frente 4 — Busca e números (Pedro Brunet)
