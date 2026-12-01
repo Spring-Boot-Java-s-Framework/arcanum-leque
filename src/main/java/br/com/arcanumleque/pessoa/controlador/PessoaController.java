@@ -27,7 +27,7 @@ import java.util.List;
  *   GET    /pessoas/{id}   200 | 404
  *   POST   /pessoas        201 (Location) | 400 | 409 e-mail repetido
  *   PUT    /pessoas/{id}   200 | 400 | 404 | 409
- *   DELETE /pessoas/{id}   204 | 404 | 409 com vínculos
+ *   DELETE /pessoas/{id}   204 (apaga as candidaturas junto) | 404
  *
  * @author Rosane Neckel
  * @since 2026-09-29

@@ -4,13 +4,12 @@ import br.com.arcanumleque.pessoa.dto.PessoaEntrada;
 import br.com.arcanumleque.pessoa.dto.PessoaResposta;
 import br.com.arcanumleque.pessoa.excecao.EmailJaCadastradoException;
 import br.com.arcanumleque.pessoa.excecao.PessoaNaoEncontradaException;
-import br.com.arcanumleque.pessoa.excecao.PessoaVinculadaException;
 import br.com.arcanumleque.pessoa.modelo.Pessoa;
+import br.com.arcanumleque.pessoa.repositorio.CandidaturaRepository;
 import br.com.arcanumleque.pessoa.repositorio.PessoaRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,17 +28,14 @@ public class PessoaService {
     private static final Logger log = LoggerFactory.getLogger(PessoaService.class);
 
     private final PessoaRepository pessoaRepository;
+    private final CandidaturaRepository candidaturaRepository;
 
-    /**
-     * @param pessoaRepository acesso à tabela pessoa, injetado pelo Spring
-     */
-    public PessoaService(PessoaRepository pessoaRepository) {
+    public PessoaService(PessoaRepository pessoaRepository,
+                         CandidaturaRepository candidaturaRepository) {
         this.pessoaRepository = pessoaRepository;
+        this.candidaturaRepository = candidaturaRepository;
     }
 
-    /**
-     * Lista todas as pessoas.
-     */
     @Transactional(readOnly = true)
     public List<PessoaResposta> listar() {
         return pessoaRepository.findAll().stream()
@@ -47,21 +43,11 @@ public class PessoaService {
                 .toList();
     }
 
-    /**
-     * Devolve uma pessoa pelo id.
-     *
-     * @throws PessoaNaoEncontradaException se o id não existir
-     */
     @Transactional(readOnly = true)
     public PessoaResposta buscarPorId(Long id) {
         return PessoaResposta.de(exigirExistente(id));
     }
 
-    /**
-     * Cadastra uma pessoa nova.
-     *
-     * @throws EmailJaCadastradoException se o e-mail já estiver em uso
-     */
     @Transactional
     public PessoaResposta criar(PessoaEntrada entrada) {
         if (pessoaRepository.existsByEmail(entrada.email())) {
@@ -74,14 +60,6 @@ public class PessoaService {
         return PessoaResposta.de(salva);
     }
 
-    /**
-     * Atualiza todos os campos de uma pessoa existente. A entidade já está
-     * gerenciada pelo JPA dentro da transação, então as mudanças vão ao banco
-     * no commit sem precisar de {@code save}.
-     *
-     * @throws PessoaNaoEncontradaException se o id não existir
-     * @throws EmailJaCadastradoException   se o e-mail for de outra pessoa
-     */
     @Transactional
     public PessoaResposta atualizar(Long id, PessoaEntrada entrada) {
         Pessoa pessoa = exigirExistente(id);
@@ -99,32 +77,15 @@ public class PessoaService {
         return PessoaResposta.de(pessoa);
     }
 
-    /**
-     * Remove uma pessoa. O JPA só manda o DELETE ao banco no flush; por isso o
-     * flush fica dentro do {@code try}: sem ele, a violação de chave estrangeira
-     * estouraria no commit, fora do {@code try}, e viraria 500.
-     *
-     * @throws PessoaNaoEncontradaException se o id não existir
-     * @throws PessoaVinculadaException     se houver registros ligados à pessoa
-     */
     @Transactional
     public void remover(Long id) {
         exigirExistente(id);
 
-        try {
-            pessoaRepository.deleteById(id);
-            pessoaRepository.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw new PessoaVinculadaException(id, e);
-        }
-        log.info("Pessoa removida: id={}", id);
+        int candidaturas = candidaturaRepository.apagarTodasDaPessoa(id);
+        pessoaRepository.deleteById(id);
+        log.info("Pessoa removida: id={}, candidaturas apagadas={}", id, candidaturas);
     }
 
-    /**
-     * Busca a pessoa ou lança 404.
-     *
-     * @throws PessoaNaoEncontradaException se o id não existir
-     */
     private Pessoa exigirExistente(Long id) {
         return pessoaRepository.findById(id)
                 .orElseThrow(() -> new PessoaNaoEncontradaException(id));
