@@ -53,6 +53,13 @@ public class CandidaturaService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public CandidaturaResposta buscarPorId(Long pessoaId, Long candidaturaId) {
+        return candidaturaRepository.findByIdAndPessoaId(candidaturaId, pessoaId)
+                .map(CandidaturaResposta::de)
+                .orElseThrow(() -> new CandidaturaNaoEncontradaException(candidaturaId, pessoaId));
+    }
+
     @Transactional
     public CandidaturaResposta criar(Long pessoaId, CandidaturaEntrada entrada) {
         Pessoa pessoa = exigirPessoa(pessoaId);
