@@ -1,0 +1,303 @@
+### =========================================================================
+### Leque de Vagas — todas as rotas, com o status esperado de cada uma.
+### Rode de cima para baixo num banco novo (o professor corrige assim).
+### As chamadas marcadas [1x] só dão o status esperado na primeira execução
+### (criam ou apagam dados); para repetir, use um banco novo.
+### O app inteiro precisa do .env para subir (o JPA conecta no banco).
+### Cada frente mantém a própria seção.
+### =========================================================================
+@base = http://localhost:8080
+
+### =========================================================================
+### Frente 1 — Vaga (Carlos Neto)
+### =========================================================================
+
+### Primeira página de vagas, 10 por página, ordem por id (200, lista em "conteudo")
+GET {{base}}/vagas
+
+### Segunda página com 5 por página, ordem por título (200)
+GET {{base}}/vagas?page=1&size=5&sort=titulo
+
+### Tamanho acima do teto: vem 20 por página (200)
+GET {{base}}/vagas?size=100
+
+### Ordenação por campo que não existe (400)
+GET {{base}}/vagas?sort=xyz
+
+### Ordenação por lista (tecnologias) não é permitida (400)
+GET {{base}}/vagas?sort=tecnologias
+
+### Página longe demais (400)
+GET {{base}}/vagas?page=2147483647
+
+### Uma vaga, com descrição e tecnologias (200)
+GET {{base}}/vagas/1
+
+### Vaga inexistente (404, Problem Details)
+GET {{base}}/vagas/999
+
+### [1x] Cria uma vaga com tecnologias (201 + Location /vagas/13)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Kotlin Júnior",
+  "area": "Back-end",
+  "senioridade": "Júnior",
+  "empresaSlug": "aurora-tech",
+  "descricao": "APIs em Kotlin com Spring Boot.",
+  "local": "Remoto",
+  "aceitaIniciante": true,
+  "tecnologias": ["Kotlin", "Spring Boot", "SQL"]
+}
+
+### Tecnologia fora do catálogo (422)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Cobol",
+  "area": "Back-end",
+  "senioridade": "Pleno",
+  "empresaSlug": "aurora-tech",
+  "tecnologias": ["Cobol"]
+}
+
+### A mesma vaga de novo (409, duplicada)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Kotlin Júnior",
+  "area": "Back-end",
+  "senioridade": "Júnior",
+  "empresaSlug": "aurora-tech"
+}
+
+### Campos obrigatórios faltando (400, lista em "campos")
+POST {{base}}/vagas
+Content-Type: application/json
+
+{}
+
+### Senioridade inexistente (422)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Kotlin",
+  "area": "Back-end",
+  "senioridade": "Ninja",
+  "empresaSlug": "aurora-tech"
+}
+
+### Vaga Sênior aceitando iniciante (422)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Kotlin Sênior",
+  "area": "Back-end",
+  "senioridade": "Sênior",
+  "empresaSlug": "aurora-tech",
+  "aceitaIniciante": true
+}
+
+### JSON malformado (400)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{ "titulo":
+
+### Atualiza a vaga 3 por completo (200; no log aparece o UPDATE, sem save)
+PUT {{base}}/vagas/3
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Front-end Sênior",
+  "area": "Front-end",
+  "senioridade": "Sênior",
+  "empresaSlug": "nuvem-rosa",
+  "aceitaIniciante": false,
+  "tecnologias": ["React", "TypeScript"]
+}
+
+### Atualiza a vaga 3 com o título de outra vaga da mesma empresa (409)
+PUT {{base}}/vagas/3
+Content-Type: application/json
+
+{
+  "titulo": "Analista de Dados Júnior",
+  "area": "Dados",
+  "senioridade": "Júnior",
+  "empresaSlug": "nuvem-rosa"
+}
+
+### Atualiza vaga inexistente (404)
+PUT {{base}}/vagas/999
+Content-Type: application/json
+
+{
+  "titulo": "Qualquer título",
+  "area": "Dados",
+  "senioridade": "Pleno",
+  "empresaSlug": "nuvem-rosa"
+}
+
+### [1x] Remove a vaga 12 (204)
+DELETE {{base}}/vagas/12
+
+### Remove de novo (404)
+DELETE {{base}}/vagas/12
+
+### =========================================================================
+### Frente 2 — Empresa (Ian) — a fazer
+### =========================================================================
+
+### =========================================================================
+### Frente 3 — Pessoa (Rosane Neckel)
+### Num banco novo, a primeira pessoa cadastrada recebe o id 1.
+### =========================================================================
+
+### Lista as pessoas (200)
+GET {{base}}/pessoas
+
+### [1x] Cadastra uma pessoa (201 + Location /pessoas/1)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "email": "ana.souza@exemplo.com",
+  "area": "Back-end",
+  "senioridade": "JUNIOR"
+}
+
+### Mesmo e-mail de novo (409)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Outra Ana",
+  "email": "ana.souza@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### Sem área e sem senioridade (400)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno",
+  "email": "bruno@exemplo.com"
+}
+
+### Senioridade fora do enum (400)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno",
+  "email": "bruno@exemplo.com",
+  "area": "Dados",
+  "senioridade": "NINJA"
+}
+
+### E-mail inválido (400, "campos.email")
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno",
+  "email": "bruno-sem-arroba",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### [1x] Cadastra uma segunda pessoa (201 + Location /pessoas/2)
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Bruno Lima",
+  "email": "bruno@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### Atualiza a pessoa 2 com o e-mail da pessoa 1 (409)
+PUT {{base}}/pessoas/2
+Content-Type: application/json
+
+{
+  "nome": "Bruno Lima",
+  "email": "ana.souza@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### [1x] A pessoa cadastrada (200)
+GET {{base}}/pessoas/1
+
+### [1x] Atualiza a pessoa 1 (200)
+PUT {{base}}/pessoas/1
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza Lima",
+  "email": "ana.souza@exemplo.com",
+  "area": "Dados",
+  "senioridade": "PLENO"
+}
+
+### Atualiza pessoa inexistente (404)
+PUT {{base}}/pessoas/999999
+Content-Type: application/json
+
+{
+  "nome": "Ninguém",
+  "email": "ninguem@exemplo.com",
+  "area": "Dados",
+  "senioridade": "JUNIOR"
+}
+
+### Pessoa inexistente (404, Problem Details)
+GET {{base}}/pessoas/999999
+
+### Id que não é número (400)
+GET {{base}}/pessoas/abc
+
+### [1x] Remove a pessoa 1 (204)
+DELETE {{base}}/pessoas/1
+
+### Remove de novo (404)
+DELETE {{base}}/pessoas/1
+
+### =========================================================================
+### Frente 4 — Busca e números (Pedro Brunet)
+### =========================================================================
+
+### Estatísticas do catálogo (200)
+GET {{base}}/estatisticas
+
+### Busca sem filtro: lista inteira (200)
+GET {{base}}/vagas/busca
+
+### Busca por área (200)
+GET {{base}}/vagas/busca?area=Dados
+
+### Sem acento também encontra "Júnior" (200)
+GET {{base}}/vagas/busca?area=Dados&senioridade=Junior
+
+### Só vagas que aceitam iniciante (200)
+GET {{base}}/vagas/busca?aceitaIniciante=true
+
+### Sem resultado: 200 com lista vazia (NÃO é 404)
+GET {{base}}/vagas/busca?area=Blockchain
+
+### Área com mais de 60 caracteres (400 com "campos")
+GET {{base}}/vagas/busca?area=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+### aceitaIniciante não é booleano (400)
+GET {{base}}/vagas/busca?aceitaIniciante=talvez

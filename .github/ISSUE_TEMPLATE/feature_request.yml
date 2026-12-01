@@ -1,0 +1,31 @@
+name: "💡 Funcionalidade / melhoria"
+description: "Propor uma funcionalidade nova ou uma melhoria numa frente."
+labels: ["tipo:feature"]
+body:
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: "O que mudar e por quê."
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      description: "Como saber que está pronto (rota, status esperado, regra)."
+    validations:
+      required: true
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Impacto nas frentes
+      description: "Cria dependência entre frentes? Muda o contrato da API?"
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmações
+      options:
+        - label: "Verifiquei `docs/planejamento/` para não repropor algo já decidido"

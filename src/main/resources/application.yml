@@ -1,0 +1,89 @@
+# Configuração base da API Leque de Vagas.
+# Vaga e Pessoa persistem via JPA no PostgreSQL (Supabase).
+spring:
+  application:
+    name: arcanum-leque
+  main:
+    banner-mode: "off"
+
+  # Sem a página de erro padrão do Spring (/error): todo erro sai do
+  # TratadorDeErros em Problem Details, e /error vira 404 em vez de 500.
+  autoconfigure:
+    exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
+
+  # Lê o .env da pasta onde o app roda (a raiz do repo) como arquivo de
+  # propriedades. Sem isso, `./mvnw spring-boot:run` fora do Docker não acha
+  # DB_URL/DB_USER/DB_PASSWORD. "optional:" = não quebra se o .env não existir
+  # (no Docker as variáveis já chegam pelo env_file).
+  config:
+    import: optional:file:.env[.properties]
+
+  # Supabase (Postgres). Credenciais vêm do .env — veja .env.example.
+  # Use o host do pooler na porta 5432 (session mode): o host direto
+  # db.<ref>.supabase.co é IPv6-only. Se trocar pra 6543 (transaction mode),
+  # acrescente ?prepareThreshold=0 na DB_URL.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5   # o pooler do plano free tem poucas conexões
+
+  # Tabelas: o Hibernate cria o que falta a partir das @Entity (update nunca
+  # apaga nada). open-in-view desligado: o banco fica aberto só dentro do service.
+  # defer-datasource-initialization: os .sql de dados/ rodam DEPOIS de as
+  # tabelas existirem (primeiro o cenário, depois os móveis).
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    defer-datasource-initialization: true
+
+  # Carga inicial, uma por frente. "always" porque, fora de banco em memória, o
+  # Spring só roda os .sql se mandarem. Roda a cada subida: cada arquivo só
+  # insere o que ainda falta. A ordem importa (quem é apontado entra antes).
+  sql:
+    init:
+      mode: always
+      data-locations:
+        - classpath:dados/vagas.sql
+        - classpath:dados/tecnologias.sql
+
+  # Teto do ?size= da paginação: pedir mais que 20 não é erro, vem 20.
+  data:
+    web:
+      pageable:
+        max-page-size: 20
+
+server:
+  port: ${APP_PORT:8080}
+
+# Actuator: só o health, usado pelo HEALTHCHECK do Docker.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  devtools:
+    restart:
+      enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+  devtools:
+    restart:
+      enabled: false

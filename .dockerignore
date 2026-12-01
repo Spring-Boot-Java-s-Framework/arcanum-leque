@@ -1,0 +1,45 @@
+# ===========================================================================
+# .dockerignore — único do repo.
+#
+# O build do docker/Dockerfile usa a RAIZ do repo como contexto
+# (ver docker/docker-compose.yml). Só o projeto Maven (pom.xml, mvnw, .mvn,
+# src/) entra no contexto — o resto (docs, .github, docker, .devcontainer)
+# fica fora.
+#
+# Idioma "whitelist" do Docker: ignora tudo (**), re-inclui o que interessa (!),
+# depois corta dentro dele o que é rebuildado ou não vai para a imagem.
+# ===========================================================================
+
+# 1) ignora tudo
+**
+
+# 2) re-inclui só o projeto Maven
+!/pom.xml
+!/mvnw
+!/.mvn
+!/src
+
+# 3) dentro dele, fora o que não é fonte
+**/*.class
+/.mvn/wrapper/maven-wrapper.jar
+
+# docs e orientações locais
+**/*.md
+**/.claude/
+
+# ambiente / segredos (nada disso é COPIado pelo Dockerfile)
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.keystore
+**/*.p12
+**/application-local.*
+**/application-secret*.*
+
+# logs / temporários / OS
+**/*.log
+**/*.bak
+**/*.tmp
+**/.DS_Store
+**/Thumbs.db

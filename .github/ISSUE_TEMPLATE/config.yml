@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📄 Brief do projeto Leque de Vagas
+    url: https://aulas.umlequedetecnologia.com.br/material/introducao-spring-boot/projeto/brief.html
+    about: Frentes, rotas, requisitos e critérios de avaliação.
+  - name: 🧭 Registro de decisões do time
+    url: https://github.com/Spring-Boot-Java-s-Framework/arcanum-leque/tree/main/docs/planejamento
+    about: Decisões já tomadas (e as substituídas), para não repropor.

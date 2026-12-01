@@ -1,0 +1,118 @@
+# ============================================================================
+# arcanum-leque · docker-compose
+#   web   → Spring Boot dev: hot reload + debug remoto (JDWP)   :8080 / :5005
+#   app   → execução "normal" (spring-boot:run, sem JDWP)       :8081
+#   test  → suíte de testes (mvnw verify); sobe, roda e sai     :8082
+#   prod  → imagem de produção mínima (jlink)                   :8090
+#
+# Contexto de build = raiz do repo (.dockerignore único fica lá).
+# O projeto Java está na raiz (pom.xml + src/); o Dockerfile copia de lá.
+# Sem serviço de banco: o Postgres é gerenciado (Supabase). As credenciais
+# (DB_URL/DB_USER/DB_PASSWORD) vêm do .env da raiz via env_file — copie de
+# .env.example. O serviço test não precisa delas (os testes são @WebMvcTest).
+#
+# Portas do host são configuráveis por docker/.env (copie de docker/.env.example).
+# ============================================================================
+
+name: arcanum-leque
+
+x-build: &build
+  context: ..
+  dockerfile: docker/Dockerfile
+  args:
+    JAVA_VERSION: "21"
+
+services:
+  # --------------------------------------------------------------------------
+  # web — desenvolvimento: hot reload + porta de debug (JDWP no processo da app)
+  # --------------------------------------------------------------------------
+  web:
+    build:
+      <<: *build
+      target: debug
+    image: arcanum-leque:debug
+    container_name: arcanum-leque-web
+    command:
+      - ./mvnw
+      - -B
+      - spring-boot:run
+      - -Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      - "${WEB_PORT:-8080}:8080"        # API
+      - "${WEB_DEBUG_PORT:-5005}:5005"  # debug remoto (JDWP)
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+    volumes:
+      - ../src:/app/src:delegated
+      - ../pom.xml:/app/pom.xml:ro
+      - maven-repo:/root/.m2
+    restart: "no"
+
+  # --------------------------------------------------------------------------
+  # app — execução "normal": spring-boot:run, sem JDWP, sem hot reload
+  # --------------------------------------------------------------------------
+  app:
+    build:
+      <<: *build
+      target: debug
+    image: arcanum-leque:debug
+    container_name: arcanum-leque-app
+    command: ["./mvnw", "-B", "spring-boot:run"]
+    ports:
+      - "${APP_PORT:-8081}:8080"
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
+    environment:
+      SPRING_PROFILES_ACTIVE: default
+      SPRING_DEVTOOLS_RESTART_ENABLED: "false"
+    volumes:
+      - ../src/main:/app/src/main:delegated
+      - maven-repo:/root/.m2
+    restart: "no"
+
+  # --------------------------------------------------------------------------
+  # test — roda os testes e encerra; relatórios num volume
+  # --------------------------------------------------------------------------
+  test:
+    build:
+      <<: *build
+      target: test
+    image: arcanum-leque:test
+    container_name: arcanum-leque-test
+    ports:
+      - "${TEST_PORT:-8082}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: test
+    volumes:
+      - ../src:/app/src:delegated
+      - test-reports:/app/target
+      - maven-repo:/root/.m2
+    restart: "no"
+
+  # --------------------------------------------------------------------------
+  # prod — imagem final mínima; o healthcheck vem do Dockerfile
+  # --------------------------------------------------------------------------
+  prod:
+    build:
+      <<: *build
+      target: production
+    image: arcanum-leque:production
+    container_name: arcanum-leque-prod
+    ports:
+      - "${PROD_PORT:-8090}:8080"
+    env_file:
+      - ../.env                         # DB_URL / DB_USER / DB_PASSWORD
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      JAVA_OPTS: "-XX:MaxRAMPercentage=75 -XX:+UseContainerSupport"
+    volumes:
+      - prod-logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  maven-repo:
+  test-reports:
+  prod-logs:
