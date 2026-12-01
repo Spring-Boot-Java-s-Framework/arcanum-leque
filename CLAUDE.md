@@ -6,7 +6,7 @@ arcanum-leque, a API do Leque de Vagas. Vale o que está aqui; o detalhe está n
 
 ## Projeto
 
-- API REST em **Java 21 + Spring Boot 3.3**, Maven (wrapper `./mvnw`), projeto
+- API REST em **Java 21 + Spring Boot 4.1**, Maven (wrapper `./mvnw`), projeto
   na raiz do repositório.
 - Curso: Introdução ao Spring Boot. Contrato de avaliação: o professor clona a
   `main`, cria `.env` a partir de `.env.example`, roda `./mvnw spring-boot:run`

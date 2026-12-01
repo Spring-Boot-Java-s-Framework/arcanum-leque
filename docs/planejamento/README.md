@@ -51,6 +51,7 @@ flowchart LR
 | D9 | **Projeto Maven na raiz do repo**, pacote base `br.com.arcanumleque`, frentes em **português** com subpacotes `controlador/servico/repositorio/modelo/dto/excecao` + `comum/` | o professor roda `./mvnw spring-boot:run` direto no clone; layout Maven padrão; nome de pacote igual ao do repositório (sem domínio registrado, o nome só precisa ser único) | Docker, compose e `.dockerignore` copiam `pom.xml` + `src/` da raiz |
 | D10 | **Sem profile `light` / AOT** | o AOT era gerado e nunca ligado no runtime (YAGNI); o profile repetia a configuração do plugin (DRY) | imagem de produção segue com jar em camadas + jlink |
 | D11 | **GitFlow com uma branch por issue** (`feature\|fix\|refactor\|chore\|docs/<N>-slug`, `release/vX.Y.Z`, `hotfix`); **squash** na `develop`, **merge commit** na `main`; release por comando único aprovado (tag + `gh release create`); `extra/testes-ci` para testes MockMvc e workflows, nunca na `main` | o enunciado proíbe testes além do Initializr e GitHub Actions na `main`; squash deixa a `develop` com um commit por issue, com o autor do PR | detalhe em [`../../.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md) |
+| D12 | **Spring Boot 4.1** (4.1.3) | exigido pelo enunciado | `spring-boot-starter-webmvc` no lugar de `-web`; `PropertyReferenceException` mudou para `org.springframework.data.core`; 422 = `HttpStatus.UNPROCESSABLE_CONTENT`; imagem de produção: jar extraído com `-Djarmode=tools` e módulo `java.compiler` no `jlink` (o Spring Data JPA 4 usa) |
 
 ---
 

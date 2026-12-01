@@ -85,12 +85,12 @@ COPY src/ src/
 # 1 — jar em camadas
 RUN ./mvnw -B -q clean package -DskipTests \
  && mkdir -p target/extracted \
- && java -Djarmode=layertools -jar target/arcanum-leque.jar extract --destination target/extracted
+ && java -Djarmode=tools -jar target/arcanum-leque.jar extract --layers --launcher --destination target/extracted
 
 # 2 — runtime mínimo. Lista de módulos generosa mas enxuta; regenerar com:
 #     jdeps --print-module-deps --ignore-missing-deps --multi-release 21 target/arcanum-leque.jar
 RUN "$JAVA_HOME/bin/jlink" \
-      --add-modules java.base,java.logging,java.naming,java.desktop,java.management,java.instrument,java.security.jgss,java.security.sasl,java.sql,java.xml,java.net.http,java.prefs,jdk.management,jdk.jfr,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs \
+      --add-modules java.base,java.compiler,java.logging,java.naming,java.desktop,java.management,java.instrument,java.security.jgss,java.security.sasl,java.sql,java.xml,java.net.http,java.prefs,jdk.management,jdk.jfr,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs \
       --strip-debug \
       --no-header-files \
       --no-man-pages \
