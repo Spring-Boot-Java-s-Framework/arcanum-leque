@@ -3,6 +3,7 @@ package br.com.arcanumleque.vaga.servico;
 import br.com.arcanumleque.comum.dto.Pagina;
 import br.com.arcanumleque.comum.excecao.ParametroInvalidoException;
 import br.com.arcanumleque.comum.excecao.RegraDeNegocioException;
+import br.com.arcanumleque.comum.modelo.Senioridade;
 import br.com.arcanumleque.vaga.dto.VagaEntrada;
 import br.com.arcanumleque.vaga.dto.VagaResposta;
 import br.com.arcanumleque.vaga.excecao.VagaDuplicadaException;
@@ -41,13 +42,11 @@ import static br.com.arcanumleque.comum.texto.Textos.semAcento;
  * Regras aplicadas:
  * - Texto: todos os campos têm espaços das pontas removidos; os tamanhos
  *   (título, área, local, descrição) são as constantes de {@link Vaga}.
- * - Senioridade: só {@code Estágio}, {@code Júnior}, {@code Pleno}
- *   ou {@code Sênior}; aceita grafia sem acento e qualquer caixa, e grava a
- *   forma canônica.
  * - Empresa: o slug precisa ser minúsculo, com letras, números e
  *   hifens ({@code aurora-tech}).
- * - Iniciante: vaga {@code Pleno} ou {@code Sênior} não pode aceitar
- *   iniciante; quando o campo não é enviado, vale {@code false}.
+ * - Iniciante: quem diz se o nível pode aceitar iniciante é a
+ *   {@link Senioridade} (Pleno e Sênior não podem); quando o campo não é
+ *   enviado, vale {@code false}.
  * - Tecnologias: só nomes do catálogo ({@code dados/tecnologias.sql}).
  * - Duplicidade: a mesma empresa não pode ter duas vagas com o mesmo
  *   título (ignorando caixa e acento); gera {@link VagaDuplicadaException}
@@ -65,14 +64,6 @@ public class VagaService {
     private static final Logger log = LoggerFactory.getLogger(VagaService.class);
 
     private static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(-[a-z0-9]+)*$");
-
-    private static final Map<String, String> SENIORIDADES = Map.of(
-            "estagio", "Estágio",
-            "junior", "Júnior",
-            "pleno", "Pleno",
-            "senior", "Sênior");
-
-    private static final List<String> SENIORIDADES_SEM_INICIANTE = List.of("Pleno", "Sênior");
 
     private static final Set<String> ORDENAVEIS =
             Set.of("id", "titulo", "area", "senioridade", "local", "aceitaIniciante", "empresaSlug");
@@ -203,15 +194,15 @@ public class VagaService {
 
         String titulo = limitar("título", entrada.titulo(), Vaga.TITULO_MIN, Vaga.TITULO_MAX);
         String area = limitar("área", entrada.area(), 1, Vaga.AREA_MAX);
-        String senioridade = senioridadeCanonica(entrada.senioridade());
+        Senioridade senioridade = entrada.senioridade();
         String empresaSlug = slugValido(entrada.empresaSlug());
         String local = opcional("local", entrada.local(), Vaga.LOCAL_MAX);
         String descricao = opcional("descrição", entrada.descricao(), Vaga.DESCRICAO_MAX);
 
         boolean aceitaIniciante = Boolean.TRUE.equals(entrada.aceitaIniciante());
-        if (aceitaIniciante && SENIORIDADES_SEM_INICIANTE.contains(senioridade)) {
+        if (aceitaIniciante && !senioridade.aceitaIniciante()) {
             throw new RegraDeNegocioException(
-                    "Vaga de senioridade %s não pode aceitar iniciante.".formatted(senioridade));
+                    "Vaga de senioridade %s não pode aceitar iniciante.".formatted(senioridade.rotulo()));
         }
 
         return new Dados(titulo, descricao, area, senioridade, local, aceitaIniciante,
@@ -251,21 +242,6 @@ public class VagaService {
             return null;
         }
         return limitar(campo, valor, 1, maximo);
-    }
-
-    /**
-     * Converte qualquer grafia (com ou sem acento, qualquer caixa) para a forma
-     * canônica: Estágio, Júnior, Pleno ou Sênior.
-     *
-     * @throws RegraDeNegocioException se não for uma senioridade conhecida
-     */
-    private String senioridadeCanonica(String valor) {
-        String canonica = SENIORIDADES.get(semAcento(valor));
-        if (canonica == null) {
-            throw new RegraDeNegocioException(
-                    "Senioridade inválida. Use Estágio, Júnior, Pleno ou Sênior.");
-        }
-        return canonica;
     }
 
     /**
@@ -343,7 +319,7 @@ public class VagaService {
     /**
      * Os dados da entrada já validados e normalizados.
      */
-    private record Dados(String titulo, String descricao, String area, String senioridade,
+    private record Dados(String titulo, String descricao, String area, Senioridade senioridade,
                          String local, boolean aceitaIniciante, String empresaSlug,
                          Set<Tecnologia> tecnologias) {
     }

@@ -19,6 +19,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -88,11 +90,24 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400: corpo que não vira JSON, ou valor que não cabe no tipo (ex.:
-     * senioridade inexistente no enum).
+     * 400: corpo que não vira JSON, ou valor que não cabe no tipo do campo
+     * (ex.: senioridade inexistente, texto num campo booleano). Quando o
+     * Jackson sabe qual campo falhou, ele vai em {@code campos}; o valor
+     * recebido não é ecoado. Se quem recusou foi um conversor nosso (como
+     * {@code Senioridade}, com {@link ParametroInvalidoException}), a mensagem
+     * dele explica o que vale; qualquer outra causa fica com a mensagem genérica.
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ProblemDetail corpoIlegivel() {
+    public ProblemDetail corpoIlegivel(HttpMessageNotReadableException e) {
+        if (e.getCause() instanceof DatabindException erro && !erro.getPath().isEmpty()
+                && erro.getPath().getLast().getPropertyName() != null) {
+            String mensagem = erro instanceof ValueInstantiationException
+                    && erro.getCause() instanceof ParametroInvalidoException nossa
+                    ? nossa.getMessage() : "valor com tipo inválido";
+            Map<String, String> erros = new LinkedHashMap<>();
+            erros.put(erro.getPath().getLast().getPropertyName(), mensagem);
+            return dadosInvalidos("Um ou mais campos estão inválidos.", erros);
+        }
         return problema(HttpStatus.BAD_REQUEST, "Dados inválidos",
                 "O corpo da requisição não é um JSON válido para este recurso.");
     }

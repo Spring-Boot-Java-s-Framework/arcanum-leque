@@ -1,6 +1,10 @@
 package br.com.arcanumleque.vaga.modelo;
 
+import br.com.arcanumleque.comum.modelo.Senioridade;
+import br.com.arcanumleque.comum.modelo.SenioridadeConverter;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,6 +35,9 @@ import java.util.Set;
  * {@code @BatchSize} busca as tecnologias de várias vagas numa consulta só,
  * em vez de uma por vaga (o problema N+1).
  *
+ * A senioridade é gravada pelo rótulo ("Júnior"), como a carga
+ * {@code dados/vagas.sql} escreve.
+ *
  * Os limites de tamanho moram aqui, uma vez só: o {@code VagaService} os usa
  * nas regras, as colunas os usam no banco e a busca de {@code estatisticas}
  * os usa na validação dos filtros.
@@ -60,8 +67,9 @@ public class Vaga {
     @Column(nullable = false, length = AREA_MAX)
     private String area;
 
+    @Convert(converter = SenioridadeConverter.class)
     @Column(nullable = false, length = 20)
-    private String senioridade;
+    private Senioridade senioridade;
 
     @Column(length = LOCAL_MAX)
     private String local;
@@ -88,7 +96,7 @@ public class Vaga {
     /**
      * Vaga nova, ainda sem id (o banco gera o id ao salvar).
      */
-    public Vaga(String titulo, String descricao, String area, String senioridade,
+    public Vaga(String titulo, String descricao, String area, Senioridade senioridade,
                 String local, boolean aceitaIniciante, String empresaSlug,
                 Set<Tecnologia> tecnologias) {
         trocarDados(titulo, descricao, area, senioridade, local, aceitaIniciante,
@@ -100,7 +108,7 @@ public class Vaga {
      * transação, o JPA percebe a mudança sozinho e grava no commit, sem
      * {@code save}.
      */
-    public void trocarDados(String titulo, String descricao, String area, String senioridade,
+    public void trocarDados(String titulo, String descricao, String area, Senioridade senioridade,
                             String local, boolean aceitaIniciante, String empresaSlug,
                             Set<Tecnologia> tecnologias) {
         this.titulo = titulo;
@@ -130,7 +138,7 @@ public class Vaga {
         return area;
     }
 
-    public String senioridade() {
+    public Senioridade senioridade() {
         return senioridade;
     }
 

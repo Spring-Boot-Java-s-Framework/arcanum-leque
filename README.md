@@ -1,6 +1,6 @@
 # 🗂️ arcanum-leque — API do Leque de Vagas
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
+![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.1-blue)
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![build](https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white)
@@ -76,6 +76,7 @@ não precisam de `.env`, Supabase nem Docker.
 | 2026-11-30 | Busca | `area` até 50 caracteres, comparação com acento | `area` até 60, `junior` encontra `Júnior` |
 | 2026-11-30 | Estatísticas | `totalDeVagas` int, mapas sem ordem | tudo `long`, mapas em ordem alfabética |
 | 2026-11-30 | Vaga | `GET /vagas` devolvia uma lista; id texto (UUID); sem descrição nem tecnologias na resposta; dados em memória | `GET /vagas` devolve uma **página** (`conteudo`, `pagina`, `tamanho`, `totalDeElementos`, `totalDePaginas`; até 20 por página; `sort` inválido = 400); id numérico; resposta com `descricao` e `tecnologias`; entrada aceita `tecnologias` (nomes do catálogo, senão 422); dados no PostgreSQL com carga em `src/main/resources/dados/` |
+| 2026-12-01 | Vaga, Pessoa | senioridade em dois formatos: Vaga em texto ("Júnior", inválida = 422), Pessoa em enum (`JUNIOR`; aceitava número, como `0`) | um enum só (`comum.modelo.Senioridade`): a entrada aceita qualquer grafia (`Júnior`, `junior`, `JUNIOR`, `ESTAGIARIO`); a saída é sempre o rótulo (`Estágio`, `Júnior`, `Pleno`, `Sênior`), também na Pessoa; valor inválido ou número = 400 com `campos.senioridade` |
 | 2026-12-01 | Vaga | `sort` aceitava qualquer campo (por `tecnologias`, sumiam vagas); página enorme, URL com codificação inválida e `/error` davam 500; tecnologias diferenciavam maiúsculas | `sort` só por `id`, `titulo`, `area`, `senioridade`, `local`, `aceitaIniciante`, `empresaSlug` (senão 400); página longe demais, URL com codificação inválida = 400; `/error` = 404; tecnologias ignoram caixa e acento, até 20 por vaga e 60 caracteres cada (senão 422); caractere nulo no texto = 422 |
 
 ## 🏗️ Arquitetura
