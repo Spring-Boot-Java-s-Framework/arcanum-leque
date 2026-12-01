@@ -2,7 +2,7 @@
 
 ![versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0--SNAPSHOT-blue)
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![build](https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
