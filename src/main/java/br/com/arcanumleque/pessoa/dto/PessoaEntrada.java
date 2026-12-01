@@ -41,7 +41,7 @@ public record PessoaEntrada(
 
         public PessoaEntrada {
                 if (email != null) {
-                email = email.toLowerCase(Locale.ROOT);
+                        email = email.trim().toLowerCase(Locale.ROOT);
             }
         }
 }
