@@ -13,4 +13,5 @@ FROM (VALUES
      ) AS carga (email, titulo, criada_em)
          JOIN pessoa p ON p.email = carga.email
          JOIN vaga v ON v.titulo = carga.titulo
-WHERE NOT EXISTS (SELECT 1 FROM candidatura);
+WHERE NOT EXISTS (SELECT 1 FROM candidatura)
+ORDER BY carga.criada_em;
