@@ -1,6 +1,6 @@
 package br.com.arcanumleque.pessoa.dto;
 
-import br.com.arcanumleque.pessoa.modelo.Senioridade;
+import br.com.arcanumleque.comum.modelo.Senioridade;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,7 +18,8 @@ import java.util.Locale;
  * @param nome        nome da pessoa (até 120 caracteres)
  * @param email       e-mail único (até 150 caracteres)
  * @param area        área de interesse (até 50 caracteres)
- * @param senioridade ESTAGIARIO, JUNIOR, PLENO ou SENIOR
+ * @param senioridade Estágio, Júnior, Pleno ou Sênior, em qualquer grafia
+ *                    (ESTAGIARIO e JUNIOR também valem)
  * @author Rosane Neckel
  * @since 2026-09-29
  */
@@ -36,7 +37,7 @@ public record PessoaEntrada(
         @Size(max = 50, message = "A área deve ter no máximo 50 caracteres")
         String area,
 
-        @NotNull(message = "A senioridade é obrigatória (ESTAGIARIO, JUNIOR, PLENO ou SENIOR)")
+        @NotNull(message = "A senioridade é obrigatória (Estágio, Júnior, Pleno ou Sênior)")
         Senioridade senioridade) {
 
         public PessoaEntrada {

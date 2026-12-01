@@ -2,7 +2,7 @@ package br.com.arcanumleque.comum.excecao;
 
 /**
  * Sinaliza que o pedido está bem formado, mas viola uma regra de negócio
- * (senioridade inexistente, slug inválido, iniciante em vaga sênior etc.).
+ * (slug inválido, tecnologia fora do catálogo, iniciante em vaga sênior etc.).
  *
  * É lançada pela camada de serviço e traduzida em HTTP 422 pelo
  * {@code TratadorDeErros}. A diferença para a validação dos DTOs é de quem

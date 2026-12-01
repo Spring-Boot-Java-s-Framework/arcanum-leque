@@ -1,8 +1,8 @@
 package br.com.arcanumleque.estatisticas.servico;
 
 import br.com.arcanumleque.estatisticas.dto.EstatisticasResposta;
-import br.com.arcanumleque.vaga.modelo.Vaga;
-import br.com.arcanumleque.vaga.repositorio.VagaRepository;
+import br.com.arcanumleque.estatisticas.repositorio.Contagem;
+import br.com.arcanumleque.estatisticas.repositorio.EstatisticasRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,11 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 /**
- * Calcula os números do catálogo. Usa o {@link VagaRepository} da frente
- * {@code vaga} direto, porque só precisa ler as vagas.
+ * Calcula os números do catálogo. As contagens são feitas no banco pelo
+ * {@link EstatisticasRepository}; o service só monta a resposta.
  *
  * @author Pedro Brunet
  * @since 2026-10-13
@@ -22,36 +21,38 @@ import java.util.stream.Collectors;
 @Service
 public class EstatisticasService {
 
-    private final VagaRepository vagaRepository;
+    private final EstatisticasRepository estatisticasRepository;
 
     /**
-     * @param vagaRepository fonte das vagas, injetada pelo Spring
+     * @param estatisticasRepository contagens no banco, injetadas pelo Spring
      */
-    public EstatisticasService(VagaRepository vagaRepository) {
-        this.vagaRepository = vagaRepository;
+    public EstatisticasService(EstatisticasRepository estatisticasRepository) {
+        this.estatisticasRepository = estatisticasRepository;
     }
 
     /**
-     * Agrupa as vagas por área e por senioridade e conta cada grupo. O
-     * {@link TreeMap} deixa as chaves em ordem alfabética, então a resposta é
-     * sempre igual para os mesmos dados.
+     * Total de vagas, quantas aceitam iniciante e as contagens por área e por
+     * senioridade (pelo rótulo, "Júnior"). Roda numa transação de leitura para
+     * as quatro consultas verem os mesmos dados.
      */
     @Transactional(readOnly = true)
     public EstatisticasResposta calcular() {
-        List<Vaga> vagas = vagaRepository.findAll();
+        return new EstatisticasResposta(
+                estatisticasRepository.count(),
+                estatisticasRepository.countByAceitaInicianteTrue(),
+                emOrdem(estatisticasRepository.contarPorArea()),
+                emOrdem(estatisticasRepository.contarPorSenioridade()));
+    }
 
-        long totalDeVagas = vagas.size();
-
-        long aceitamIniciante = vagas.stream()
-                .filter(Vaga::aceitaIniciante)
-                .count();
-
-        Map<String, Long> porArea = vagas.stream()
-                .collect(Collectors.groupingBy(Vaga::area, TreeMap::new, Collectors.counting()));
-
-        Map<String, Long> porSenioridade = vagas.stream()
-                .collect(Collectors.groupingBy(Vaga::senioridade, TreeMap::new, Collectors.counting()));
-
-        return new EstatisticasResposta(totalDeVagas, aceitamIniciante, porArea, porSenioridade);
+    /**
+     * Passa as contagens para um {@link TreeMap}, que deixa as chaves em ordem
+     * alfabética: a resposta é sempre igual para os mesmos dados.
+     */
+    private static Map<String, Long> emOrdem(List<Contagem> contagens) {
+        Map<String, Long> mapa = new TreeMap<>();
+        for (Contagem contagem : contagens) {
+            mapa.put(contagem.nome(), contagem.total());
+        }
+        return mapa;
     }
 }

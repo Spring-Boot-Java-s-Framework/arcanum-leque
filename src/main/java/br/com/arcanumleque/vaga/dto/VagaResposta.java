@@ -1,5 +1,6 @@
 package br.com.arcanumleque.vaga.dto;
 
+import br.com.arcanumleque.comum.modelo.Senioridade;
 import br.com.arcanumleque.vaga.modelo.Tecnologia;
 import br.com.arcanumleque.vaga.modelo.Vaga;
 
@@ -30,7 +31,7 @@ public record VagaResposta(
     String titulo,
     String descricao,
     String area,
-    String senioridade,
+    Senioridade senioridade,
     String local,
     boolean aceitaIniciante,
     String empresaSlug,

@@ -63,14 +63,14 @@ Content-Type: application/json
   "tecnologias": ["Cobol"]
 }
 
-### A mesma vaga de novo (409, duplicada)
+### A mesma vaga de novo, senioridade escrita JUNIOR (409, duplicada: JUNIOR vale como Júnior)
 POST {{base}}/vagas
 Content-Type: application/json
 
 {
   "titulo": "Pessoa Desenvolvedora Kotlin Júnior",
   "area": "Back-end",
-  "senioridade": "Júnior",
+  "senioridade": "JUNIOR",
   "empresaSlug": "aurora-tech"
 }
 
@@ -80,7 +80,7 @@ Content-Type: application/json
 
 {}
 
-### Senioridade inexistente (422)
+### Senioridade inexistente (400, "campos.senioridade")
 POST {{base}}/vagas
 Content-Type: application/json
 
@@ -160,7 +160,7 @@ DELETE {{base}}/vagas/12
 ### e 4 candidaturas (Ana tem 2). A primeira pessoa cadastrada aqui é a 7.
 ### =========================================================================
 
-### Lista as pessoas (200, as 6 da carga)
+### Lista as pessoas (200)
 GET {{base}}/pessoas
 
 ### [1x] Cadastra uma pessoa (201 + Location /pessoas/7)
