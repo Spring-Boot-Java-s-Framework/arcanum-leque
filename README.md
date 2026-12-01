@@ -1,203 +1,136 @@
-# 🗂️ arcanum-leque
+# 🗂️ arcanum-leque — API do Leque de Vagas
 
-<!-- badges -->
 ![versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0--SNAPSHOT-blue)
-![status](https://img.shields.io/badge/status-planejamento-orange)
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)
 ![build](https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
-[![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](README.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](README.en.md)
 
-> 🌐 **Português** · [English](README.en.md)
+API REST de um catálogo de vagas de tecnologia para quem está migrando de
+carreira. Projeto em equipe do curso **Introdução ao Spring Boot**
+([brief do projeto](https://aulas.umlequedetecnologia.com.br/material/introducao-spring-boot/projeto/brief.html)).
+Só o servidor: não há tela.
 
-> Backend (API REST) do **Leque de Vagas** — uma plataforma de vagas de
-> tecnologia para **profissionais em transição de carreira**, conectando
-> **empresas que publicam vagas** e **pessoas que se candidatam**.
+## ▶️ Como rodar
 
-Projeto-fio-condutor do curso **Introdução ao Spring Boot** (Um Leque de
-Tecnologia). Esta fase implementa o **Desafio 02 — "O esqueleto do Leque de
-Vagas"** (aula *Beans e Injeção de Dependência*): uma API que responde com
-**dados fixos em memória**, sem banco e sem validação, mas **já dividida em
-`controller → service → repository`**.
+Pré-requisito: **Java 21** (o `./mvnw` baixa o Maven sozinho).
 
-🎓 Fonte: <https://aulas.umlequedetecnologia.com.br/cursos/introducao-spring-boot/aula-02-beans-e-injecao/desafio>
+1. Copie `.env.example` para `.env` na raiz e preencha `DB_URL`, `DB_USER` e
+   `DB_PASSWORD` com os dados do Supabase. O `.env` nunca vai para o GitHub.
+2. Na raiz do repositório:
 
----
+   ```bash
+   ./mvnw spring-boot:run
+   ```
 
-## 🎯 O produto
+3. A API sobe em `http://localhost:8080` (sem o `.env` ela não sobe: o JPA
+   conecta no banco na inicialização). Execute o
+   [`requisicoes.http`](requisicoes.http) de cima para baixo: cada chamada diz o
+   status esperado.
 
-| Aspecto | Descrição |
-| ------- | --------- |
-| **O que é** | Catálogo/marketplace de vagas de tecnologia (só backend nesta trilha) |
-| **Para quem** | 2 pontas: **empresas** publicadoras · **pessoas** em transição de carreira |
-| **Perfil do usuário** | Adulto em idade ativa (~25–45), já no mercado, **entrando agora em tech** — leigo no domínio, não leigo profissionalmente |
-| **Senioridade das vagas** | Foco em estágio / júnior / pleno |
-| **Maturidade** | Greenfield — nasce nesta aula "como três classes" |
-| **Candidatura (pessoa↔vaga)** | Ainda **não existe** nesta fase |
+O Spring lê o `.env` sozinho (`spring.config.import` no
+[`application.yml`](src/main/resources/application.yml)), sem precisar
+exportar variáveis; uma variável de ambiente de verdade (ex.: `DB_URL`) vale
+mais que o `.env`. Com Docker: veja [`docker/README.md`](docker/README.md).
 
-> ℹ️ Não há enredo de negócio ("empresa X recebeu volume Y…"). O cenário é
-> pedagógico: simular 4 devs tocando módulos diferentes **em paralelo**.
+Num banco vazio, as tabelas nascem do `ddl-auto` e os dados da carga em
+[`src/main/resources/dados/`](src/main/resources/dados) (cada arquivo só
+insere o que ainda falta, então pode subir quantas vezes quiser).
 
----
+Os testes (`./mvnw verify`) sobem a aplicação num H2 em memória
+([`src/test/resources/application.yml`](src/test/resources/application.yml)):
+não precisam de `.env`, Supabase nem Docker.
 
-## 📊 Por números
+## 👥 As quatro frentes
 
-| Métrica | Valor |
-| ------- | ----- |
-| Frentes | **4** |
-| Camadas por frente | **3** |
-| Records de domínio | **3** (Vaga, Empresa, Pessoa) |
-| Rotas HTTP | **7** (2 + 2 + 2 + 1) |
-| Vagas / Empresas / Pessoas em memória | ≥ **12** / ≥ **5** / ≥ **6** |
-| Áreas / senioridades distintas | ≥ **4** / ≥ **3** |
-| Persistência | **lista em memória** (decisão do time — banco real seria over-engineering) |
-| Bancos · DTOs · validações | **0** · **0** · **0** |
-| Aulas no curso | **18** (até dezembro) |
-| Avaliação | 30% camadas · 25% injeção · 25% rotas · 20% equipe |
+| Frente | Responsável | GitHub | Pacote | Persistência | Rotas |
+| ------ | ----------- | ------ | ------ | ------------ | ----- |
+| 1 · Vaga | Carlos Neto | @CarlosNeto-dev | `vaga` | JPA · PostgreSQL (vaga, tecnologia, vaga_tecnologia) | `GET /vagas?page=&size=&sort=`, `POST /vagas`, `GET/PUT/DELETE /vagas/{id}` |
+| 2 · Empresa | Ian | @IanFontanive | `empresa` | a fazer | `/empresas` (a fazer) |
+| 3 · Pessoa e candidatura | Rosane Neckel | @rosaneneckel | `pessoa` | JPA · PostgreSQL | `GET/POST /pessoas`, `GET/PUT/DELETE /pessoas/{id}` |
+| 4 · Busca e números | Pedro Brunet | @pedrobrunet | `estatisticas` | lê as vagas | `GET /vagas/busca`, `GET /estatisticas` |
 
----
+## 📜 Contrato e erros
 
-## 🧩 As 4 frentes
+- Entrada e saída são sempre DTOs (`XEntrada` / `XResposta`); a entidade nunca
+  sai pela API.
+- Erros saem em **Problem Details** (`application/problem+json`):
 
-São as entidades de domínio de um marketplace de vagas — não assuntos soltos:
+  | Status | Quando |
+  | ------ | ------ |
+  | 400 | campo ausente, parâmetro inválido, JSON malformado |
+  | 404 | recurso não existe |
+  | 409 | conflito (duplicado, e-mail repetido, registro com vínculos) |
+  | 422 | regra de negócio violada |
 
-| Frente | Papel no produto | Rotas |
-| ------ | ---------------- | ----- |
-| **Vaga** | a oferta (recurso central) | `GET /vagas` · `GET /vagas/{id}` |
-| **Empresa** | quem publica vagas | `GET /empresas` · `GET /empresas/{slug}` |
-| **Pessoa** | o candidato | `GET /pessoas` · `GET /pessoas/{id}` |
-| **Estatísticas** | visão agregada do catálogo | `GET /estatisticas` |
+  Rota inexistente (404) e método não permitido (405) mantêm o status do
+  Spring, também em Problem Details. Nenhuma rota deve responder 500; se
+  responder, é bug.
 
-### 🔗 Dependências entre as frentes
+## 🔄 Mudanças de contrato
 
-```mermaid
-flowchart LR
-    S["Frente 4 · Estatísticas"] -->|injeta VagaRepository| V["Frente 1 · Vaga"]
-    V -.->|empresaSlug por valor| E["Frente 2 · Empresa"]
-    P["Frente 3 · Pessoa · independente"]
+| Data | Frente | Antes | Depois |
+| ---- | ------ | ----- | ------ |
+| 2026-11-29 | Pessoa | rotas em memória | JPA no PostgreSQL; e-mail único (409) |
+| 2026-11-30 | Pessoa | `/pessoa`, 404 sem corpo, `area`/`senioridade` opcionais | `/pessoas`, 404 em Problem Details, os dois campos obrigatórios |
+| 2026-11-30 | Busca | `area` até 50 caracteres, comparação com acento | `area` até 60, `junior` encontra `Júnior` |
+| 2026-11-30 | Estatísticas | `totalDeVagas` int, mapas sem ordem | tudo `long`, mapas em ordem alfabética |
+| 2026-11-30 | Vaga | `GET /vagas` devolvia uma lista; id texto (UUID); sem descrição nem tecnologias na resposta; dados em memória | `GET /vagas` devolve uma **página** (`conteudo`, `pagina`, `tamanho`, `totalDeElementos`, `totalDePaginas`; até 20 por página; `sort` inválido = 400); id numérico; resposta com `descricao` e `tecnologias`; entrada aceita `tecnologias` (nomes do catálogo, senão 422); dados no PostgreSQL com carga em `src/main/resources/dados/` |
+
+## 🏗️ Arquitetura
+
+Organização por frente (package-by-feature) no pacote base
+`br.com.arcanumleque`. Cada frente tem as mesmas camadas:
+
+```
+src/main/java/br/com/arcanumleque/
+├── Application.java
+├── comum/         controlador/TratadorDeErros · excecao/ (bases 404, 409, 422) · texto/
+├── vaga/          controlador/ servico/ repositorio/ modelo/ dto/ excecao/
+├── empresa/       (mesma forma, a fazer)
+├── pessoa/        controlador/ servico/ repositorio/ modelo/ dto/ excecao/
+└── estatisticas/  controlador/ servico/ dto/
 ```
 
-- **Estatísticas → Vaga**: dependência de **código** (injeta `VagaRepository`).
-  Pelo enunciado, só de Vaga — o `/estatisticas` agrega apenas vagas. Ler também
-  `Empresa`/`Pessoa` é extensão possível, mas acopla a frente 4 às três.
-- **Vaga ↔ Empresa**: só **domínio**. No código, `empresaSlug` é uma `String` —
-  referência **por valor**, não por objeto. `VagaService`/`VagaRepository` não
-  importam nada de Empresa. (A validação "esse slug existe?" é de aula futura.)
-- **Pessoa**: totalmente independente nesta fase (candidatura pessoa↔vaga ainda
-  não existe).
-- A frente **Vaga commita o `record` primeiro** (PR para `develop`); as outras
-  partem de `develop` já com o record. Cada dev: "penso na minha frente, aviso se
-  esbarrar numa dependência". Fluxo de fork + PR em
-  [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
+- `controlador` só recebe HTTP e delega; regras ficam no `servico`.
+- Injeção por construtor com campo `final`; nenhum `new` entre beans.
+- Mesmos verbos nos controllers e services das frentes de cadastro (Vaga,
+  Pessoa, Empresa): `listar`, `buscarPorId`, `criar`,
+  `atualizar(id, entrada)`, `remover`.
+- Cada exceção de frente estende uma base de `comum.excecao`, então o
+  `TratadorDeErros` não conhece nenhuma frente.
 
----
+## 🧭 Decisões do time
 
-## 🧱 Arquitetura em 3 camadas
+O registro completo (com as decisões substituídas) está em
+[`docs/planejamento/README.md`](docs/planejamento/README.md). As atuais:
 
-```mermaid
-flowchart LR
-    HTTP["HTTP"] -->|request| C["Controller · @RestController"]
-    C -->|delega| SV["Service · @Service"]
-    SV -->|consulta| R["Repository · @Repository"]
-    R --> DATA[("dados em memória")]
+- Build com **Maven** (wrapper `./mvnw`), projeto na raiz.
+- Persistência **JPA no PostgreSQL (Supabase)**, migrando frente a frente.
+- `/estatisticas` lê só as vagas.
+- Vaga aponta para a empresa por `empresaSlug` até a FK existir.
+- Documentação só em português; Javadoc só em classes e métodos, com
+  `@author` e `@since`.
+
+## 📁 Estrutura do repositório
+
+```
+.
+├── pom.xml · mvnw · .mvn/     projeto Maven
+├── src/                       código e recursos
+├── requisicoes.http           todas as rotas com o status esperado
+├── .env.example               modelo das credenciais do banco
+├── docker/                    Dockerfile, compose e README
+├── .devcontainer/             ambiente do VS Code
+├── docs/                      planejamento e referências de estudo
+└── .github/                   CONTRIBUTING, templates e CODEOWNERS
 ```
 
-A resposta volta pelo mesmo caminho: `Repository → Service → Controller → JSON`.
+## 🤝 Como contribuir
 
-| Camada | Responde | Sabe de HTTP? | Sabe da origem dos dados? |
-| ------ | -------- | :-----------: | :-----------------------: |
-| Controller | "que rota é e o que devolvo?" | ✅ | ❌ |
-| Service | "qual é a regra?" | ❌ | ❌ |
-| Repository | "cadê os dados?" | ❌ | ✅ |
+GitFlow com o número da issue no nome da branch. Passo a passo em
+[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
-📖 Detalhes em [`academic/references/`](academic/references/).
+## 📄 Licença
 
----
-
-## 🗃️ Estrutura do repositório
-
-```mermaid
-flowchart TD
-    root["arcanum-leque/"] --> gh[".github/ — CODEOWNERS + templates"]
-    root --> ac["academic/ — estudo + projeto Java"]
-    root --> dk["docker/ — Dockerfile + compose"]
-    root --> dc[".devcontainer/ — ambiente reproduzível"]
-    ac --> pl["planning/ — contexto + decisões do time"]
-    ac --> ref["references/ — teoria + enunciado"]
-    ac --> src["src/ — projeto Maven (pom.xml + main/)"]
-```
-
-| Pasta | Para quê | Docs |
-| ----- | -------- | ---- |
-| [`.github/`](.github/) | CODEOWNERS, templates de issue e PR, guia de contribuição | [OVERVIEW](.github/OVERVIEW.md) |
-| [`academic/`](academic/) | Material de estudo | [README](academic/README.md) |
-| [`academic/src/`](academic/src/) | **Projeto Java** — `pom.xml` (Maven), wrapper `./mvnw`, `main/java/br/edu/faculdade/{job,company,person,statistics}` | — |
-| [`academic/planning/`](academic/planning/) | Contexto do produto, público-alvo e decisões do time | [README](academic/planning/README.md) |
-| [`academic/references/`](academic/references/) | Teoria (IoC/DI, estereótipos, 3 camadas) + enunciado do desafio | [README](academic/references/README.md) |
-| [`docker/`](docker/) | Containerização: `Dockerfile` multi-stage + `docker-compose` (`web`/`app`/`test`/`prod`) | [README](docker/README.md) |
-| [`.devcontainer/`](.devcontainer/) | Dev container (VS Code / Codespaces) — um por frente (`job/`, `company/`, `person/`, `statistics/`) | [README](.devcontainer/README.md) |
-
----
-
-## 🛣️ Roadmap do curso
-
-```mermaid
-flowchart TD
-    A["Aulas 1-2 · IoC/DI · 3 camadas · AGORA"] --> B["Aulas 3-4 · REST · DTO · validação · erros"]
-    B --> C["Aulas 5-8 · JPA · relacionamentos · consultas"]
-    C --> AV1["AV1 · 06/10 · CRUD funcional"]
-    AV1 --> D["Aulas 9-12 · testes · Spring Security · JWT · OpenAPI"]
-    D --> E["Aulas 13-15 · APIs externas · observabilidade · Docker"]
-    E --> F["Aulas 16-18 · apresentações"]
-```
-
-O esqueleto de agora vira, ao longo do semestre: CRUD real → banco → validação →
-autenticação → documentação → container.
-
----
-
-## 🚧 Build
-
-**Maven** (via wrapper `./mvnw`) — decisão do time. O projeto Java fica em
-[`academic/src/`](academic/src/) (`pom.xml` + `main/`).
-
-```bash
-cd academic/src
-./mvnw spring-boot:run           # sobe a API na porta 8080
-./mvnw test                      # roda os testes
-./mvnw -Plight clean package     # build "leve": AOT + classes sem símbolos de debug + sem DevTools
-
-# Docker (ver docker/README.md)
-cd docker
-docker compose up --build web    # dev + hot reload + debug remoto :5005
-docker compose up --build prod   # imagem mínima (jlink) + healthcheck :8090
-```
-
----
-
-## 👥 Equipe (uma pessoa por frente)
-
-| Frente | Responsável | Branch (no fork) |
-| ------ | ----------- | ---------------- |
-| Vaga | _a definir_ | `feat/vaga` |
-| Empresa | _a definir_ | `feat/empresa` |
-| Pessoa | _a definir_ | `feat/pessoa` |
-| Estatísticas | _a definir_ | `feat/estatisticas` |
-
-Trabalho via **fork + Pull Request** para `develop` — passo a passo, diagramas e
-padronizações em [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
-
----
-
-## 📌 Estado atual
-
-Estrutura de pastas, documentação e o **esqueleto Maven** em `academic/src/`:
-`pom.xml`, wrapper `./mvnw`, `Application.java` e os 4 pacotes de frente vazios
-(`job/`, `company/`, `person/`, `statistics/`). **As classes das frentes**
-(controller/service/repository/record) **ainda não foram escritas** — cada dono
-de frente escreve a sua.
-
-🐳 **Docker + dev container validados de ponta a ponta:** `web`/`app`/`test`/`prod`
-sobem e respondem HTTP; `prod` fica `healthy`.
+[MIT](LICENSE).

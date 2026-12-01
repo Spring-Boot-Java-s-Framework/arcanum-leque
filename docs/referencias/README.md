@@ -1,4 +1,4 @@
-# 📖 academic/references
+# 📖 docs/referencias
 
 <!-- badges -->
 ![versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0--SNAPSHOT-blue)
@@ -7,9 +7,7 @@
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?logo=springboot&logoColor=white)
 [![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](README.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](README.en.md)
 
-> 🌐 **Português** · [English](README.en.md)
 
 Base teórica que fundamenta o **arcanum-leque**, organizada a partir do curso
 *Introdução ao Spring Boot* (Um Leque de Tecnologia), aula *Beans e Injeção de
@@ -27,7 +25,7 @@ Dependência*.
 | 04 | [`04-desafio-02-leque-de-vagas.md`](04-desafio-02-leque-de-vagas.md) | Enunciado completo do Desafio 02 | precisar dos campos exatos, mínimos de dados, rotas |
 
 > 🧭 Contexto do produto, público-alvo e **decisões do time** ficam em
-> [`../planning/`](../planning/), não aqui.
+> [`../planejamento/`](../planejamento/), não aqui.
 
 ---
 
@@ -35,7 +33,7 @@ Dependência*.
 
 ```mermaid
 flowchart TD
-    P["planning/ · contexto do produto"] --> S04["04 · enunciado do desafio"]
+    P["planejamento/ · contexto do produto"] --> S04["04 · enunciado do desafio"]
     S04 --> S03["03 · três camadas"]
     S03 --> S01["01 · IoC e injeção"]
     S03 --> S02["02 · estereótipos Spring"]
@@ -64,5 +62,5 @@ Aula 02 — *Beans e Injeção de Dependência*
 ## 🗺️ Ver também
 
 - [`../README.md`](../README.md) · [`../../README.md`](../../README.md)
-- [`../planning/README.md`](../planning/README.md) — contexto e decisões
-- [`CLAUDE.md`](CLAUDE.md)
+- [`../planejamento/README.md`](../planejamento/README.md) — contexto e decisões
+- [`CLAUDE.md`](../../CLAUDE.md)

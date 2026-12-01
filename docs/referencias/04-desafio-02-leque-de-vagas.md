@@ -5,10 +5,10 @@
 ![status](https://img.shields.io/badge/status-est%C3%A1vel-brightgreen)
 ![tipo](https://img.shields.io/badge/tipo-enunciado-informational)
 ![avaliação](https://img.shields.io/badge/avalia%C3%A7%C3%A3o-30_%2F_25_%2F_25_%2F_20-yellow)
-[![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](04-desafio-02-leque-de-vagas.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](04-desafio-02-leque-de-vagas.en.md)
 
-> 🌐 **Português** · [English](04-desafio-02-leque-de-vagas.en.md)
+> **Histórico.** Enunciado do Desafio 02 (aulas 01–04). As restrições daqui
+> (memória, sem banco) foram superadas pelo projeto final; o contrato atual
+> está no [README da raiz](../../README.md) e no [brief do projeto](https://aulas.umlequedetecnologia.com.br/material/introducao-spring-boot/projeto/brief.html).
 
 > Aula 02 · *Beans e Injeção de Dependência*
 > <https://aulas.umlequedetecnologia.com.br/cursos/introducao-spring-boot/aula-02-beans-e-injecao/desafio>
@@ -195,5 +195,5 @@ flowchart TD
 ## 🗺️ Ver também
 
 - [`03-arquitetura-em-tres-camadas.md`](03-arquitetura-em-tres-camadas.md)
-- [`../planning/contexto-e-publico-alvo.md`](../planning/contexto-e-publico-alvo.md)
+- [`../planejamento/contexto-e-publico-alvo.md`](../planejamento/contexto-e-publico-alvo.md)
 - [`README.md`](README.md)

@@ -6,9 +6,7 @@
 ![tipo](https://img.shields.io/badge/tipo-discovery-blueviolet)
 ![fonte](https://img.shields.io/badge/fonte-site_do_curso-informational)
 [![PT-BR](https://img.shields.io/badge/lang-PT--BR-yellow)](contexto-e-publico-alvo.md)
-[![EN](https://img.shields.io/badge/lang-EN-inactive)](contexto-e-publico-alvo.en.md)
 
-> 🌐 **Português** · [English](contexto-e-publico-alvo.en.md)
 
 > Consolidação das perguntas de entendimento feitas **antes de codar**,
 > respondidas a partir do site do curso.
@@ -117,14 +115,17 @@ dev / o Postman.
 - **Greenfield**: o projeto nasce nesta aula "como três classes" e cresce até API
   autenticada, documentada e containerizada.
 - **Nomes exigidos em português** pelo enunciado (ver
-  [`../references/04-desafio-02-leque-de-vagas.md`](../references/04-desafio-02-leque-de-vagas.md)).
+  [`../referencias/04-desafio-02-leque-de-vagas.md`](../referencias/04-desafio-02-leque-de-vagas.md)).
 - **Build**: **Maven** (wrapper `./mvnw`) — decisão do time (ver `README.md`, D4).
 
 ## Decisões do time
 
-- **Persistência = lista em memória.** Não haverá banco de dados. Para o volume
-  do projeto (~12 vagas, 5 empresas, 6 pessoas, dados fixos), um banco real é
-  over-engineering. Só o repository conhece a origem dos dados.
+> As decisões abaixo são as do início do projeto (Desafio 02). As que mudaram
+> estão marcadas como substituídas no [registro de decisões](README.md)
+> (D8–D11): banco JPA/Postgres, projeto na raiz com pacote
+> `br.com.arcanumleque`, um dev container só e o GitFlow com issue no nome da
+> branch.
+
 - **`/estatisticas` segue o enunciado**: agrega apenas vagas
   (`EstatisticasService` injeta só `VagaRepository`). Estender para métricas de
   empresas/pessoas fica como evolução opcional — custaria acoplar a frente 4 às
@@ -133,21 +134,11 @@ dev / o Postman.
   (referência por valor). Só Estatísticas → Vaga é acoplamento de código.
 - **Build = Maven.** Ferramenta única (sem Gradle); `docker/` e `.devcontainer/`
   já assumem `./mvnw`.
-- **Projeto Java em `academic/src/`** (pacote base `br.edu.faculdade`; **pacotes**
-  de frente em inglês: `job`, `company`, `person`, `statistics`). Layout Maven
-  não-padrão (`pom.xml` + `main/`). **Classes e campos seguem o enunciado, em
-  PT** (`VagaRepository`, `todas()`, …) — só o pacote é inglês.
-- **Build "leve":** `./mvnw -Plight` (AOT + classes sem símbolos de debug + sem
-  DevTools) e, no container, JRE sob medida via `jlink`.
-- **Dev container por frente:** `.devcontainer/{job,company,person,statistics}/`
-  — mesma imagem, portas 8080–8083 para fluxos paralelos.
-- **Fluxo de trabalho:** fork + Pull Request, GitFlow enxuto — `main` (estável)
-  · `develop` (integração) · `feat/<frente>` no fork de cada pessoa. Só o Carlos
-  faz merge. Ver [`../../.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md).
+- **Container:** JRE sob medida via `jlink` na imagem de produção.
 
 ## Ver também
 
 - [`README.md`](README.md) — registro de decisões
-- [`../references/03-arquitetura-em-tres-camadas.md`](../references/03-arquitetura-em-tres-camadas.md)
-- [`../references/04-desafio-02-leque-de-vagas.md`](../references/04-desafio-02-leque-de-vagas.md)
+- [`../referencias/03-arquitetura-em-tres-camadas.md`](../referencias/03-arquitetura-em-tres-camadas.md)
+- [`../referencias/04-desafio-02-leque-de-vagas.md`](../referencias/04-desafio-02-leque-de-vagas.md)
 - [`../../README.md`](../../README.md)

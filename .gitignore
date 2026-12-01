@@ -123,10 +123,8 @@ docker/.env
 *.pid
 
 # ---------------------------------------------------------------------------
-# AI assistant guidance (local only)
+# Configuração local de assistentes de IA (o CLAUDE.md da raiz é versionado)
 # ---------------------------------------------------------------------------
-CLAUDE.md
-**/CLAUDE.md
 .claude/
 
 # ---------------------------------------------------------------------------
