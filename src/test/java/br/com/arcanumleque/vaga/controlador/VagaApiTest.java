@@ -139,13 +139,13 @@ class VagaApiTest {
     }
 
     @Test
-    @DisplayName("POST cria com Location; o mesmo título em outra caixa e sem acento na mesma empresa é 409")
+    @DisplayName("POST cria com Location; o mesmo título em outra caixa e sem acento na mesma empresa é 409, com senioridade JUNIOR valendo como Júnior")
     void criarEDuplicar() throws Exception {
         criar(vaga("Pessoa Desenvolvedora Kotlin Júnior", "Júnior", "aurora-tech", ""))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", containsString("/vagas/")));
 
-        criar(vaga("PESSOA DESENVOLVEDORA KOTLIN JUNIOR", "Júnior", "aurora-tech", ""))
+        criar(vaga("PESSOA DESENVOLVEDORA KOTLIN JUNIOR", "JUNIOR", "aurora-tech", ""))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Vaga duplicada"));
 
@@ -167,11 +167,11 @@ class VagaApiTest {
     }
 
     @Test
-    @DisplayName("regras de negócio respondem 422: senioridade inexistente e Sênior aceitando iniciante")
+    @DisplayName("senioridade inexistente responde 400 com campos.senioridade; Sênior aceitando iniciante, 422")
     void regrasDeNegocio() throws Exception {
         criar(vaga("Vaga Ninja Total", "Ninja", "aurora-tech", ""))
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.title").value("Regra de negócio violada"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.senioridade").value(containsString("Use Estágio")));
 
         criar(vaga("Vaga Senior Iniciante", "Sênior", "aurora-tech", ",\"aceitaIniciante\":true"))
                 .andExpect(status().isUnprocessableContent());

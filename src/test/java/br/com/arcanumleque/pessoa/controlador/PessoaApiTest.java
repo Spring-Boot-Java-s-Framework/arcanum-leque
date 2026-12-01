@@ -78,7 +78,7 @@ class PessoaApiTest {
         mvc.perform(get("/pessoas/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Souza"))
-                .andExpect(jsonPath("$.senioridade").value("JUNIOR"));
+                .andExpect(jsonPath("$.senioridade").value("Júnior"));
 
         criar(pessoa("Bia Lima", "bia@exemplo.com", "PLENO"))
                 .andExpect(status().isCreated())
@@ -109,7 +109,7 @@ class PessoaApiTest {
                         .content(pessoa("Ana Souza Lima", "ana@exemplo.com", "SENIOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Souza Lima"))
-                .andExpect(jsonPath("$.senioridade").value("SENIOR"));
+                .andExpect(jsonPath("$.senioridade").value("Sênior"));
     }
 
     @Test
@@ -126,11 +126,17 @@ class PessoaApiTest {
     }
 
     @Test
-    @DisplayName("entrada inválida responde 400: senioridade fora do enum, campos ausentes, e-mail e id malformados")
+    @DisplayName("entrada inválida responde 400: senioridade fora do enum ou em número, campos ausentes, e-mail e id malformados")
     void entradaInvalida() throws Exception {
         criar(pessoa("Ana Souza", "ana@exemplo.com", "NINJA"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        criar("""
+                {"nome":"Ana Souza","email":"ana@exemplo.com","area":"Dados","senioridade":0}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.senioridade").exists());
 
         criar("""
                 {"nome":"Ana Souza","email":"ana@exemplo.com","senioridade":"PLENO"}
