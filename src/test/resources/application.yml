@@ -1,0 +1,21 @@
+# Só para ./mvnw test / verify. Este arquivo SUBSTITUI o de src/main/resources:
+# no teste ele vem primeiro no classpath, e o outro nem é lido.
+#
+# O teste sobe a aplicação inteira e ela precisa de um banco: em vez do
+# Supabase, um H2 em memória que nasce e morre com o teste (sem internet, sem
+# .env, sem mexer no banco de ninguém). A carga de dados/ é escrita para o
+# PostgreSQL; o teste confere se a aplicação SOBE, não os dados: sem carga.
+spring:
+  application:
+    name: arcanum-leque-teste
+  datasource:
+    url: jdbc:h2:mem:teste;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  sql:
+    init:
+      mode: never
