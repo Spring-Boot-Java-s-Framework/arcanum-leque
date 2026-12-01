@@ -62,7 +62,8 @@ Cada pessoa commita **na própria frente, com o próprio usuário**: o históric
 | `release`, `hotfix` → `main` | **merge commit**, depois tag `vX.Y.Z`, release no GitHub e back-merge `main → develop` |
 
 Cada pessoa abre o PR **da própria frente**: no squash, o commit da `develop`
-fica com o autor do PR, e o histórico conta na nota.
+fica com o autor do PR, e o histórico conta na nota. O **revisor de todos os
+PRs é o Carlos Neto** (o CODEOWNERS pede a revisão dele automaticamente).
 
 Branches empilhadas (uma issue depende da anterior) entram **em ordem**; depois
 de cada squash, a próxima é rebaseada na `develop`:

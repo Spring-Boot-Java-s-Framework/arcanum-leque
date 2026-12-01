@@ -1,10 +1,4 @@
-# Quem revisa cada parte do repositório.
-# A última regra que casa com o arquivo é a que vale.
+# Quem revisa os PRs. O revisor do time é o Carlos Neto: todo PR pede a
+# revisão dele automaticamente. Os donos de cada frente estão no README.
 
-*                                                   @CarlosNeto-dev
-
-/src/main/java/br/com/arcanumleque/vaga/            @CarlosNeto-dev
-/src/test/java/br/com/arcanumleque/vaga/            @CarlosNeto-dev
-/src/main/java/br/com/arcanumleque/empresa/         @IanFontanive
-/src/main/java/br/com/arcanumleque/pessoa/          @rosaneneckel
-/src/main/java/br/com/arcanumleque/estatisticas/    @pedrobrunet
+*    @CarlosNeto-dev
