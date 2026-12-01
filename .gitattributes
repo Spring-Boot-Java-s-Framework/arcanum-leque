@@ -1,0 +1,9 @@
+# Fim de linha por tipo de arquivo.
+# Scripts executados dentro de Linux (Docker, CI) precisam de LF: com CRLF o
+# shell procura o interpretador "/bin/sh\r", que não existe, e o build quebra
+# com "./mvnw: not found". Vale mesmo com core.autocrlf=true no Windows.
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+mvnw.cmd text eol=crlf
+*.cmd text eol=crlf

@@ -1,8 +1,8 @@
 {
-  "name": "arcanum-leque · Vaga track",
+  "name": "arcanum-leque",
   "build": {
     "context": "..",
-    "dockerfile": "../Dockerfile"
+    "dockerfile": "Dockerfile"
   },
   "customizations": {
     "vscode": {
@@ -18,9 +18,6 @@
         "editor.formatOnSave": true
       }
     }
-  },
-  "containerEnv": {
-    "FRENTE": "vaga"
   },
   "forwardPorts": [8080],
   "postCreateCommand": "java -version",
