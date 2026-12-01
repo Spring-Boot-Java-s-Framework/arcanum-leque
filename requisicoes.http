@@ -216,7 +216,7 @@ Content-Type: application/json
   "email": "heitor@exemplo.com"
 }
 
-### Senioridade fora do enum (400)
+### Senioridade fora do enum (400, "campos.senioridade")
 POST {{base}}/pessoas
 Content-Type: application/json
 
@@ -236,6 +236,17 @@ Content-Type: application/json
   "email": "heitor-sem-arroba",
   "area": "Dados",
   "senioridade": "PLENO"
+}
+
+### [1x] Cadastra uma pessoa com senioridade com acento (201 + Location /pessoas/8; responde "Júnior")
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Heitor Lima",
+  "email": "heitor@exemplo.com",
+  "area": "Dados",
+  "senioridade": "Júnior"
 }
 
 ### Atualiza a pessoa 2 com o e-mail da pessoa 1 (409)
@@ -358,7 +369,6 @@ GET {{base}}/pessoas/1/candidaturas
 
 ### Remove de novo (404)
 DELETE {{base}}/pessoas/1
-
 
 ### =========================================================================
 ### Frente 4 — Busca e números (Pedro Brunet)
