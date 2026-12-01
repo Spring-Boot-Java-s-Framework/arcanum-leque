@@ -6,6 +6,7 @@ import br.com.arcanumleque.comum.excecao.RegraDeNegocioException;
 import br.com.arcanumleque.comum.modelo.Senioridade;
 import br.com.arcanumleque.vaga.dto.VagaEntrada;
 import br.com.arcanumleque.vaga.dto.VagaResposta;
+import br.com.arcanumleque.vaga.excecao.VagaComCandidaturasException;
 import br.com.arcanumleque.vaga.excecao.VagaDuplicadaException;
 import br.com.arcanumleque.vaga.excecao.VagaNaoEncontradaException;
 import br.com.arcanumleque.vaga.modelo.Tecnologia;
@@ -51,6 +52,8 @@ import static br.com.arcanumleque.comum.texto.Textos.semAcento;
  * - Duplicidade: a mesma empresa não pode ter duas vagas com o mesmo
  *   título (ignorando caixa e acento); gera {@link VagaDuplicadaException}
  *   (HTTP 409).
+ * - Remoção: vaga com candidaturas não sai; gera
+ *   {@link VagaComCandidaturasException} (HTTP 409).
  *
  * Cada método público roda numa transação: a leitura das tecnologias (que o
  * JPA busca sob demanda) e a gravação acontecem dentro dela.
@@ -162,12 +165,20 @@ public class VagaService {
 
     /**
      * Remove a vaga de um id existente; as ligações com tecnologias saem junto.
+     * O {@code flush} manda o DELETE ao banco na hora, então o log só aparece
+     * depois que a remoção passou pelas restrições do banco.
      *
-     * @throws VagaNaoEncontradaException se não existir vaga com esse id
+     * @throws VagaNaoEncontradaException   se não existir vaga com esse id
+     * @throws VagaComCandidaturasException se alguém já se candidatou à vaga
      */
     @Transactional
     public void remover(Long id) {
-        vagaRepository.delete(exigirExistente(id));
+        Vaga vaga = exigirExistente(id);
+        if (vagaRepository.contarCandidaturas(id) > 0) {
+            throw new VagaComCandidaturasException(id);
+        }
+        vagaRepository.delete(vaga);
+        vagaRepository.flush();
         log.info("Vaga removida: id={}", id);
     }
 

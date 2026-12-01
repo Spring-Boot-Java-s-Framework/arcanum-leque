@@ -144,6 +144,9 @@ Content-Type: application/json
   "empresaSlug": "nuvem-rosa"
 }
 
+### Remove a vaga 5, que tem a candidatura do Bruno (409, "Vaga com candidaturas")
+DELETE {{base}}/vagas/5
+
 ### [1x] Remove a vaga 12 (204)
 DELETE {{base}}/vagas/12
 
