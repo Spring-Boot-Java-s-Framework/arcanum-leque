@@ -46,6 +46,7 @@ spring:
     init:
       mode: always
       data-locations:
+        - classpath:dados/empresas.sql
         - classpath:dados/vagas.sql
         - classpath:dados/tecnologias.sql
 
