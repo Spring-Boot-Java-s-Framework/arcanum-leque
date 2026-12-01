@@ -1,11 +1,15 @@
 # Configuração base da API Leque de Vagas.
-# A frente Pessoa já persiste via JPA no Postgres (Supabase); as outras frentes
-# ainda guardam em memória e migram para JPA nas próprias issues.
+# Vaga e Pessoa persistem via JPA no PostgreSQL (Supabase).
 spring:
   application:
     name: arcanum-leque
   main:
     banner-mode: "off"
+
+  # Sem a página de erro padrão do Spring (/error): todo erro sai do
+  # TratadorDeErros em Problem Details, e /error vira 404 em vez de 500.
+  autoconfigure:
+    exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
 
   # Lê o .env da pasta onde o app roda (a raiz do repo) como arquivo de
   # propriedades. Sem isso, `./mvnw spring-boot:run` fora do Docker não acha
