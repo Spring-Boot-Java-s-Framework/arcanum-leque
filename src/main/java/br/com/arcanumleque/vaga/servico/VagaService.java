@@ -4,6 +4,8 @@ import br.com.arcanumleque.comum.dto.Pagina;
 import br.com.arcanumleque.comum.excecao.ParametroInvalidoException;
 import br.com.arcanumleque.comum.excecao.RegraDeNegocioException;
 import br.com.arcanumleque.comum.modelo.Senioridade;
+import br.com.arcanumleque.empresa.modelo.Empresa;
+import br.com.arcanumleque.empresa.repositorio.EmpresaRepository;
 import br.com.arcanumleque.vaga.dto.VagaEntrada;
 import br.com.arcanumleque.vaga.dto.VagaResposta;
 import br.com.arcanumleque.vaga.excecao.VagaDuplicadaException;
@@ -43,7 +45,8 @@ import static br.com.arcanumleque.comum.texto.Textos.semAcento;
  * - Texto: todos os campos têm espaços das pontas removidos; os tamanhos
  *   (título, área, local, descrição) são as constantes de {@link Vaga}.
  * - Empresa: o slug precisa ser minúsculo, com letras, números e
- *   hifens ({@code aurora-tech}).
+ *   hifens ({@code aurora-tech}), e a empresa precisa existir; a vaga guarda
+ *   a {@link Empresa}, não o texto.
  * - Iniciante: quem diz se o nível pode aceitar iniciante é a
  *   {@link Senioridade} (Pleno e Sênior não podem); quando o campo não é
  *   enviado, vale {@code false}.
@@ -73,16 +76,20 @@ public class VagaService {
 
     private final VagaRepository vagaRepository;
     private final TecnologiaRepository tecnologiaRepository;
+    private final EmpresaRepository empresaRepository;
 
     /**
      * Recebe os repositórios por construtor; quem chama é o Spring.
      *
      * @param vagaRepository       onde as vagas ficam guardadas
      * @param tecnologiaRepository o catálogo de tecnologias
+     * @param empresaRepository    as empresas, para achar a da vaga pelo slug
      */
-    public VagaService(VagaRepository vagaRepository, TecnologiaRepository tecnologiaRepository) {
+    public VagaService(VagaRepository vagaRepository, TecnologiaRepository tecnologiaRepository,
+                       EmpresaRepository empresaRepository) {
         this.vagaRepository = vagaRepository;
         this.tecnologiaRepository = tecnologiaRepository;
+        this.empresaRepository = empresaRepository;
     }
 
     /**
@@ -130,12 +137,12 @@ public class VagaService {
     @Transactional
     public VagaResposta criar(VagaEntrada entrada) {
         Dados dados = validar(entrada);
-        exigirSemDuplicidade(null, dados.titulo(), dados.empresaSlug());
+        exigirSemDuplicidade(null, dados.titulo(), dados.empresa());
 
         Vaga salva = vagaRepository.save(new Vaga(dados.titulo(), dados.descricao(), dados.area(),
-                dados.senioridade(), dados.local(), dados.aceitaIniciante(), dados.empresaSlug(),
+                dados.senioridade(), dados.local(), dados.aceitaIniciante(), dados.empresa(),
                 dados.tecnologias()));
-        log.info("Vaga criada: id={} empresa={}", salva.id(), salva.empresaSlug());
+        log.info("Vaga criada: id={} empresa={}", salva.id(), dados.empresa().slug());
         return VagaResposta.de(salva);
     }
 
@@ -152,10 +159,10 @@ public class VagaService {
     public VagaResposta atualizar(Long id, VagaEntrada entrada) {
         Vaga vaga = exigirExistente(id);
         Dados dados = validar(entrada);
-        exigirSemDuplicidade(id, dados.titulo(), dados.empresaSlug());
+        exigirSemDuplicidade(id, dados.titulo(), dados.empresa());
 
         vaga.trocarDados(dados.titulo(), dados.descricao(), dados.area(), dados.senioridade(),
-                dados.local(), dados.aceitaIniciante(), dados.empresaSlug(), dados.tecnologias());
+                dados.local(), dados.aceitaIniciante(), dados.empresa(), dados.tecnologias());
         log.info("Vaga atualizada: id={}", id);
         return VagaResposta.de(vaga);
     }
@@ -195,7 +202,7 @@ public class VagaService {
         String titulo = limitar("título", entrada.titulo(), Vaga.TITULO_MIN, Vaga.TITULO_MAX);
         String area = limitar("área", entrada.area(), 1, Vaga.AREA_MAX);
         Senioridade senioridade = entrada.senioridade();
-        String empresaSlug = slugValido(entrada.empresaSlug());
+        Empresa empresa = empresaExistente(entrada.empresaSlug());
         String local = opcional("local", entrada.local(), Vaga.LOCAL_MAX);
         String descricao = opcional("descrição", entrada.descricao(), Vaga.DESCRICAO_MAX);
 
@@ -206,7 +213,7 @@ public class VagaService {
         }
 
         return new Dados(titulo, descricao, area, senioridade, local, aceitaIniciante,
-                empresaSlug, tecnologiasDoCatalogo(entrada.tecnologias()));
+                empresa, tecnologiasDoCatalogo(entrada.tecnologias()));
     }
 
     /**
@@ -245,17 +252,20 @@ public class VagaService {
     }
 
     /**
-     * Normaliza o slug para minúsculas e confere o formato {@code aurora-tech}.
+     * Normaliza o slug para minúsculas, confere o formato {@code aurora-tech} e
+     * devolve a empresa dele. O slug recebido não volta na mensagem de erro.
      *
      * @throws RegraDeNegocioException se o slug tiver caracteres fora do padrão
+     *                                 ou se não houver empresa com esse slug
      */
-    private String slugValido(String valor) {
+    private Empresa empresaExistente(String valor) {
         String slug = valor == null ? "" : valor.trim().toLowerCase(Locale.ROOT);
         if (!SLUG.matcher(slug).matches()) {
             throw new RegraDeNegocioException(
                     "O slug da empresa deve ter só letras minúsculas, números e hifens (ex.: aurora-tech).");
         }
-        return slug;
+        return empresaRepository.findBySlug(slug)
+                .orElseThrow(() -> new RegraDeNegocioException("Não existe empresa com o slug informado."));
     }
 
     /**
@@ -306,13 +316,13 @@ public class VagaService {
      *
      * @throws VagaDuplicadaException se já existir outra vaga igual
      */
-    private void exigirSemDuplicidade(Long idAtual, String titulo, String empresaSlug) {
+    private void exigirSemDuplicidade(Long idAtual, String titulo, Empresa empresa) {
         String tituloChave = semAcento(titulo);
-        boolean existe = vagaRepository.findByEmpresaSlug(empresaSlug).stream()
+        boolean existe = vagaRepository.findByEmpresa(empresa).stream()
                 .filter(v -> !v.id().equals(idAtual))
                 .anyMatch(v -> semAcento(v.titulo()).equals(tituloChave));
         if (existe) {
-            throw new VagaDuplicadaException(titulo, empresaSlug);
+            throw new VagaDuplicadaException(titulo, empresa.slug());
         }
     }
 
@@ -320,7 +330,7 @@ public class VagaService {
      * Os dados da entrada já validados e normalizados.
      */
     private record Dados(String titulo, String descricao, String area, Senioridade senioridade,
-                         String local, boolean aceitaIniciante, String empresaSlug,
+                         String local, boolean aceitaIniciante, Empresa empresa,
                          Set<Tecnologia> tecnologias) {
     }
 }

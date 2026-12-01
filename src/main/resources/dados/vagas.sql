@@ -7,8 +7,14 @@
 --
 -- Roda a cada subida. A vaga não tem campo único para um ON CONFLICT olhar,
 -- então o WHERE NOT EXISTS só insere com a tabela vazia.
-INSERT INTO vaga (titulo, descricao, area, senioridade, local, aceita_iniciante, empresa_slug)
-SELECT * FROM (VALUES
+--
+-- A empresa entra pelo slug e vira o id dela (empresa_id), achado na tabela
+-- empresa, que a carga empresas.sql preenche antes. Sem a empresa, o id sai
+-- nulo, o banco recusa a linha e a aplicação não sobe: o erro aparece na hora.
+INSERT INTO vaga (titulo, descricao, area, senioridade, local, aceita_iniciante, empresa_id)
+SELECT carga.titulo, carga.descricao, carga.area, carga.senioridade, carga.local, carga.aceita_iniciante,
+       (SELECT e.id FROM empresa e WHERE e.slug = carga.empresa_slug)
+FROM (VALUES
     ('Pessoa Desenvolvedora Front-end Júnior', 'Telas do produto em React e Next.js, pareando com gente mais experiente.', 'Front-end', 'Júnior', 'Remoto', TRUE, 'aurora-tech'),
     ('Estágio em Front-end', 'Primeiro contato com HTML, CSS e JavaScript num time de agência.', 'Front-end', 'Estágio', 'Presencial · Olinda', TRUE, 'mareh-digital'),
     ('Pessoa Desenvolvedora Front-end Pleno', 'Dono de features inteiras, do desenho à publicação.', 'Front-end', 'Pleno', 'Remoto', FALSE, 'nuvem-rosa'),

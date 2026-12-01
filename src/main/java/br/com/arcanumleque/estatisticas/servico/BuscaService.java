@@ -35,7 +35,8 @@ public class BuscaService {
      * Aplica os filtros; filtro {@code null} é ignorado (deixa todas as vagas
      * passarem). A senioridade aceita qualquer grafia ("junior" encontra
      * "Júnior"); uma senioridade desconhecida só não encontra nada. Roda numa
-     * transação de leitura porque a resposta lê as tecnologias de cada vaga.
+     * transação de leitura porque a resposta lê as tecnologias e a empresa de
+     * cada vaga.
      */
     @Transactional(readOnly = true)
     public List<VagaResposta> buscar(String area, String senioridade, Boolean aceitaIniciante) {

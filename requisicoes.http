@@ -91,6 +91,17 @@ Content-Type: application/json
   "empresaSlug": "aurora-tech"
 }
 
+### Empresa que não existe (422)
+POST {{base}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Pessoa Desenvolvedora Kotlin",
+  "area": "Back-end",
+  "senioridade": "Júnior",
+  "empresaSlug": "empresa-fantasma"
+}
+
 ### Vaga Sênior aceitando iniciante (422)
 POST {{base}}/vagas
 Content-Type: application/json

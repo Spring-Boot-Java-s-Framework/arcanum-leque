@@ -45,7 +45,7 @@ não precisam de `.env`, Supabase nem Docker.
 
 | Frente | Responsável | GitHub | Pacote | Persistência | Rotas |
 | ------ | ----------- | ------ | ------ | ------------ | ----- |
-| 1 · Vaga | Carlos Neto | @CarlosNeto-dev | `vaga` | JPA · PostgreSQL (vaga, tecnologia, vaga_tecnologia) | `GET /vagas?page=&size=&sort=`, `POST /vagas`, `GET/PUT/DELETE /vagas/{id}` |
+| 1 · Vaga | Carlos Neto | @CarlosNeto-dev | `vaga` | JPA · PostgreSQL (vaga → empresa, tecnologia, vaga_tecnologia) | `GET /vagas?page=&size=&sort=`, `POST /vagas`, `GET/PUT/DELETE /vagas/{id}` |
 | 2 · Empresa | Ian | @IanFontanive | `empresa` | a fazer | `/empresas` (a fazer) |
 | 3 · Pessoa e candidatura | Rosane Neckel | @rosaneneckel | `pessoa` | JPA · PostgreSQL | `GET/POST /pessoas`, `GET/PUT/DELETE /pessoas/{id}` |
 | 4 · Busca e números | Pedro Brunet | @pedrobrunet | `estatisticas` | lê as vagas | `GET /vagas/busca`, `GET /estatisticas` |
@@ -78,6 +78,7 @@ não precisam de `.env`, Supabase nem Docker.
 | 2026-11-30 | Vaga | `GET /vagas` devolvia uma lista; id texto (UUID); sem descrição nem tecnologias na resposta; dados em memória | `GET /vagas` devolve uma **página** (`conteudo`, `pagina`, `tamanho`, `totalDeElementos`, `totalDePaginas`; até 20 por página; `sort` inválido = 400); id numérico; resposta com `descricao` e `tecnologias`; entrada aceita `tecnologias` (nomes do catálogo, senão 422); dados no PostgreSQL com carga em `src/main/resources/dados/` |
 | 2026-12-01 | Vaga, Pessoa | senioridade em dois formatos: Vaga em texto ("Júnior", inválida = 422), Pessoa em enum (`JUNIOR`; aceitava número, como `0`) | um enum só (`comum.modelo.Senioridade`): a entrada aceita qualquer grafia (`Júnior`, `junior`, `JUNIOR`, `ESTAGIARIO`); a saída é sempre o rótulo (`Estágio`, `Júnior`, `Pleno`, `Sênior`), também na Pessoa; valor inválido ou número = 400 com `campos.senioridade` |
 | 2026-12-01 | Vaga | `sort` aceitava qualquer campo (por `tecnologias`, sumiam vagas); página enorme, URL com codificação inválida e `/error` davam 500; tecnologias diferenciavam maiúsculas | `sort` só por `id`, `titulo`, `area`, `senioridade`, `local`, `aceitaIniciante`, `empresaSlug` (senão 400); página longe demais, URL com codificação inválida = 400; `/error` = 404; tecnologias ignoram caixa e acento, até 20 por vaga e 60 caracteres cada (senão 422); caractere nulo no texto = 422 |
+| 2026-12-01 | Vaga | `empresaSlug` era só texto: qualquer slug no formato certo era aceito | a vaga aponta para a Empresa por chave estrangeira (`empresa_id`); `empresaSlug` de empresa que não existe = 422. O JSON não muda. Banco criado antes desta versão: apague as tabelas e deixe a aplicação recriar (a coluna antiga `empresa_slug` é obrigatória e não sai sozinha) |
 
 ## 🏗️ Arquitetura
 
@@ -110,7 +111,8 @@ O registro completo (com as decisões substituídas) está em
 - Build com **Maven** (wrapper `./mvnw`), projeto na raiz.
 - Persistência **JPA no PostgreSQL (Supabase)**, migrando frente a frente.
 - `/estatisticas` lê só as vagas.
-- Vaga aponta para a empresa por `empresaSlug` até a FK existir.
+- Vaga aponta para a Empresa por chave estrangeira (`empresa_id`); a API
+  continua recebendo e devolvendo `empresaSlug`.
 - Documentação só em português; Javadoc só em classes e métodos, com
   `@author` e `@since`.
 
