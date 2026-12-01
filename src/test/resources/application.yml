@@ -5,11 +5,21 @@
 # Supabase, um H2 em memória que nasce e morre com o teste (sem internet, sem
 # .env, sem mexer no banco de ninguém). A carga de dados/ é escrita para o
 # PostgreSQL; o teste confere se a aplicação SOBE, não os dados: sem carga.
+#
+# O que muda o comportamento das rotas precisa ser repetido aqui, senão o
+# teste não confere o que a API real faz: o teto da paginação e a ausência da
+# página de erro padrão do Spring.
 spring:
   application:
     name: arcanum-leque-teste
+  autoconfigure:
+    exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
+  data:
+    web:
+      pageable:
+        max-page-size: 20
   datasource:
-    url: jdbc:h2:mem:teste;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    url: jdbc:h2:mem:teste-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
     username: sa
     password: ""
   jpa:

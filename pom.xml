@@ -67,6 +67,13 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- Só na branch extra/testes-ci: MockMvc (camada web) nos testes de integração -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <!-- H2 em memória: só para o teste subir a aplicação sem Supabase -->
     <dependency>
       <groupId>com.h2database</groupId>
