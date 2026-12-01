@@ -4,13 +4,13 @@
 # arcanum-leque · Dockerfile multi-stage
 #   base       → imagem base + workdir + dependências Maven em cache
 #   debug      → base + ferramentas de debug/observação + testes + hot reload
-#   test       → base + código, roda `mvnw verify` (unit + integração)
-#   builder    → build "leve" (profile `light`) + JRE mínima via jlink
+#   test       → base + código, roda `mvnw verify`
+#   builder    → empacota o jar em camadas + JRE mínima via jlink
 #   production → só o essencial: runtime jlink + camadas da app + healthcheck
 #
 # Build tool: Maven (via wrapper ./mvnw) — decisão do time.
-# Contexto de build = RAIZ do repo; o projeto Java está em academic/src/.
-# Sem banco: persistência é lista em memória.
+# Contexto de build = RAIZ do repo (layout Maven padrão: pom.xml + src/).
+# Banco: Postgres gerenciado (Supabase); credenciais pelo .env, nunca na imagem.
 # ============================================================================
 
 ARG JAVA_VERSION=21
@@ -24,20 +24,19 @@ FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS base
 WORKDIR /app
 
 # Copia só o necessário para baixar dependências (melhor cache de camadas)
-COPY academic/src/mvnw ./
-COPY academic/src/.mvn/ .mvn/
-COPY academic/src/pom.xml ./
+COPY mvnw ./
+COPY .mvn/ .mvn/
+COPY pom.xml ./
 RUN chmod +x mvnw \
  && ./mvnw -B -q dependency:go-offline
 
 # ----------------------------------------------------------------------------
-# debug — mesma base, com dependências de debug, boas práticas e testes
+# debug — mesma base, com ferramentas de diagnóstico, testes e hot reload
 # ----------------------------------------------------------------------------
 FROM base AS debug
 ARG APP_PORT
 ARG DEBUG_PORT
 
-# Ferramentas de diagnóstico dentro do container
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       curl \
@@ -56,8 +55,7 @@ RUN apt-get update \
 # Baixa também as dependências de teste e plugins usados no ciclo de vida
 RUN ./mvnw -B -q dependency:go-offline -Dsilent=true -DincludeScope=test || true
 
-COPY academic/src/main/ main/
-COPY academic/src/test/ test/
+COPY src/ src/
 
 # Hot reload ligado. O JDWP (porta de debug) é ativado só pelo serviço `web`
 # do compose, via `-Dspring-boot.run.jvmArguments` — NÃO via JAVA_TOOL_OPTIONS,
@@ -72,27 +70,24 @@ CMD ["./mvnw", "-B", "spring-boot:run"]
 # test — roda a suíte completa; usado pelo serviço `test` do compose
 # ----------------------------------------------------------------------------
 FROM base AS test
-COPY academic/src/main/ main/
-COPY academic/src/test/ test/
+COPY src/ src/
 ENV SPRING_PROFILES_ACTIVE=test
 CMD ["./mvnw", "-B", "verify"]
 
 # ----------------------------------------------------------------------------
 # builder — build final "comprimido para o essencial"
-#   1. profile `light`: AOT + classes sem símbolos de debug + sem DevTools
-#   2. extrai as camadas do jar (layertools)
-#   3. jlink: JRE sob medida, só com os módulos que a app usa
+#   1. empacota o jar (DevTools fica de fora) e extrai as camadas (layertools)
+#   2. jlink: JRE sob medida, só com os módulos que a app usa
 # ----------------------------------------------------------------------------
 FROM base AS builder
-COPY academic/src/main/ main/
-COPY academic/src/test/ test/
+COPY src/ src/
 
-# 1 + 2 — jar leve e em camadas
-RUN ./mvnw -B -q -Plight clean package -DskipTests \
+# 1 — jar em camadas
+RUN ./mvnw -B -q clean package -DskipTests \
  && mkdir -p target/extracted \
  && java -Djarmode=layertools -jar target/arcanum-leque.jar extract --destination target/extracted
 
-# 3 — runtime mínimo. Lista de módulos generosa mas enxuta; regenerar com:
+# 2 — runtime mínimo. Lista de módulos generosa mas enxuta; regenerar com:
 #     jdeps --print-module-deps --ignore-missing-deps --multi-release 21 target/arcanum-leque.jar
 RUN "$JAVA_HOME/bin/jlink" \
       --add-modules java.base,java.logging,java.naming,java.desktop,java.management,java.instrument,java.security.jgss,java.security.sasl,java.sql,java.xml,java.net.http,java.prefs,jdk.management,jdk.jfr,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs \
@@ -118,7 +113,6 @@ RUN apt-get update \
  && groupadd --system spring \
  && useradd --system --gid spring --home-dir /app --create-home spring
 
-# JRE sob medida vinda do jlink
 COPY --from=builder /javaruntime ${JAVA_HOME}
 
 WORKDIR /app
@@ -136,11 +130,8 @@ ENV SPRING_PROFILES_ACTIVE=production
 ENV APP_PORT=${APP_PORT}
 EXPOSE ${APP_PORT}
 
-# Healthcheck: sequência de comandos, a cada 10s, até 10 tentativas.
+# Healthcheck único do projeto (o compose não repete): a cada 10s, até 10 tentativas.
 HEALTHCHECK --interval=10s --timeout=5s --retries=10 --start-period=30s \
-  CMD curl -fsS "http://localhost:${APP_PORT}/actuator/health" \
-      || curl -fsS "http://localhost:${APP_PORT}/estatisticas" \
-      || curl -fsS "http://localhost:${APP_PORT}/vagas" \
-      || exit 1
+  CMD curl -fsS "http://localhost:${APP_PORT}/actuator/health" || exit 1
 
 ENTRYPOINT ["tini", "--", "sh", "-c", "exec java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"]

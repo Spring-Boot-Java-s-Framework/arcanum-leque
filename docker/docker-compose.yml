@@ -3,16 +3,15 @@
 #   web   → Spring Boot dev: hot reload + debug remoto (JDWP)   :8080 / :5005
 #   app   → execução "normal" (spring-boot:run, sem JDWP)       :8081
 #   test  → suíte de testes (mvnw verify); sobe, roda e sai     :8082
-#   prod  → imagem de produção mínima (jlink) + healthcheck     :8090
+#   prod  → imagem de produção mínima (jlink)                   :8090
 #
 # Contexto de build = raiz do repo (.dockerignore único fica lá).
-# O projeto Java está em academic/src/ (pom.xml + main/); o Dockerfile copia de lá.
+# O projeto Java está na raiz (pom.xml + src/); o Dockerfile copia de lá.
 # Sem serviço de banco: o Postgres é gerenciado (Supabase). As credenciais
 # (DB_URL/DB_USER/DB_PASSWORD) vêm do .env da raiz via env_file — copie de
 # .env.example. O serviço test não precisa delas (os testes são @WebMvcTest).
 #
-# Portas do host são configuráveis por .env (copie de .env.example) — útil se
-# outra coisa já usa 8080/5005/... na sua máquina.
+# Portas do host são configuráveis por docker/.env (copie de docker/.env.example).
 # ============================================================================
 
 name: arcanum-leque
@@ -47,9 +46,8 @@ services:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DEVTOOLS_RESTART_ENABLED: "true"
     volumes:
-      - ../academic/src/main:/app/main:delegated
-      - ../academic/src/test:/app/test:delegated
-      - ../academic/src/pom.xml:/app/pom.xml:ro
+      - ../src:/app/src:delegated
+      - ../pom.xml:/app/pom.xml:ro
       - maven-repo:/root/.m2
     restart: "no"
 
@@ -71,7 +69,7 @@ services:
       SPRING_PROFILES_ACTIVE: default
       SPRING_DEVTOOLS_RESTART_ENABLED: "false"
     volumes:
-      - ../academic/src/main:/app/main:delegated
+      - ../src/main:/app/src/main:delegated
       - maven-repo:/root/.m2
     restart: "no"
 
@@ -89,14 +87,13 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: test
     volumes:
-      - ../academic/src/main:/app/main:delegated
-      - ../academic/src/test:/app/test:delegated
+      - ../src:/app/src:delegated
       - test-reports:/app/target
       - maven-repo:/root/.m2
     restart: "no"
 
   # --------------------------------------------------------------------------
-  # prod — imagem final mínima + healthcheck (10s de intervalo, 10 tentativas)
+  # prod — imagem final mínima; o healthcheck vem do Dockerfile
   # --------------------------------------------------------------------------
   prod:
     build:
@@ -113,18 +110,6 @@ services:
       JAVA_OPTS: "-XX:MaxRAMPercentage=75 -XX:+UseContainerSupport"
     volumes:
       - prod-logs:/app/logs
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          curl -fsS http://localhost:8080/actuator/health
-          || curl -fsS http://localhost:8080/estatisticas
-          || curl -fsS http://localhost:8080/vagas
-          || exit 1
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
     restart: unless-stopped
 
 volumes:
