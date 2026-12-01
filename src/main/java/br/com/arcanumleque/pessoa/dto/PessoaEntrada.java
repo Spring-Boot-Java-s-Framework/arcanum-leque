@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.Locale;
 
 /**
  * Contrato de entrada da frente Pessoa (POST e PUT).
@@ -38,4 +39,10 @@ public record PessoaEntrada(
 
         @NotNull(message = "A senioridade é obrigatória (Estágio, Júnior, Pleno ou Sênior)")
         Senioridade senioridade) {
+
+        public PessoaEntrada {
+                if (email != null) {
+                        email = email.trim().toLowerCase(Locale.ROOT);
+            }
+        }
 }
